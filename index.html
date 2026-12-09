@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MadTalk Vol.07｜不写一行代码，把 AI 玩成你的“交付外挂”</title>
+<style>
+  :root {
+    --bg: #08090C;
+    --bg-elev: #101217;
+    --bg-card: rgba(18, 20, 26, 0.78);
+    --bg-solid: #13151B;
+    --ink: #F4F1EA;
+    --ink-soft: #A8A49B;
+    --ink-muted: #6C6962;
+    --amber: #D99B52;
+    --amber-hi: #F4C482;
+    --amber-dim: rgba(217, 155, 82, 0.13);
+    --line: rgba(244, 241, 234, 0.088);
+    --line-hi: rgba(244, 241, 234, 0.19);
+    --danger: #E05A47;
+    --sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.68;
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  /* 导演暗室微网格与暖铜氛围顶光 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 68% 40% at 50% -6%, rgba(217, 155, 82, 0.11), transparent 68%),
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 72px 72px, 72px 72px;
+  }
+
+  /* 顶部 2px 琥珀金阅读进度丝线 */
+  .progress-wire {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--amber), var(--amber-hi));
+    z-index: 300;
+    transition: width 0.12s linear;
+  }
+
+  /* ==================== 顶边悬停滑落导航（平时彻底隐身，绝不压标题） ==================== */
+  .nav-hover-zone {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 36px;
+    z-index: 175;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 6px;
+    pointer-events: auto;
+  }
+
+  .nav-peek-handle {
+    width: 44px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(244, 241, 234, 0.22);
+    transition: opacity 0.3s, width 0.3s, background 0.3s;
+    opacity: 0;
+  }
+  body.has-entered .nav-peek-handle { opacity: 1; }
+  .nav-hover-zone:hover .nav-peek-handle { width: 64px; background: var(--amber); }
+
+  .nav-shell {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-88px);
+    z-index: 185;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 16px;
+    border-radius: 99px;
+    background: rgba(14, 15, 20, 0.86);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line-hi);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.45s var(--spring), opacity 0.35s var(--ease);
+    max-width: calc(100vw - 24px);
+  }
+  .nav-shell.is-shown {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; color: var(--ink-soft);
+    background: none; border: none; cursor: pointer; white-space: nowrap;
+  }
+  .nav-brand:hover { color: var(--ink); }
+  .nav-brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); display: block; }
+  .nav-sep { width: 1px; height: 14px; background: var(--line-hi); flex-shrink: 0; }
+
+  .nav-acts { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .nav-acts::-webkit-scrollbar { display: none; }
+  .nav-act {
+    border: none; background: transparent; color: var(--ink-muted);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    padding: 5px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap;
+    transition: all 0.25s var(--ease);
+  }
+  .nav-act:hover { color: var(--ink); }
+  .nav-act.active { background: var(--amber); color: #090A0D; font-weight: 700; }
+
+  .nav-note-btn {
+    border: 1px solid var(--line-hi); background: rgba(255,255,255,0.03);
+    color: var(--ink-soft); font-size: 11.5px; padding: 5px 11px;
+    border-radius: 99px; cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .nav-note-btn:hover, .nav-note-btn.on { border-color: var(--amber); color: var(--amber-hi); }
+
+  /* ==================== 通用物理滑动高光胶囊组（Sliding Pill） ==================== */
+  .slide-group {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--line-hi);
+    padding: 4px;
+    border-radius: 99px;
+    gap: 2px;
+  }
+  .slide-group.sq { border-radius: 10px; }
+
+  .slide-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    border-radius: 99px;
+    background: var(--amber);
+    box-shadow: 0 4px 16px rgba(217, 155, 82, 0.34);
+    transition: transform 0.38s var(--spring), width 0.38s var(--spring), background 0.28s var(--ease);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .slide-group.sq .slide-indicator { border-radius: 7px; }
+  .slide-indicator.is-danger {
+    background: var(--danger);
+    box-shadow: 0 4px 16px rgba(224, 90, 71, 0.36);
+  }
+
+  .sg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 99px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.25s var(--ease);
+  }
+  .sg-btn:hover { color: var(--ink); }
+  .sg-btn.is-lit { color: #090A0D; }
+  .sg-btn.is-lit.is-danger-txt { color: #FFFFFF; }
+
+  /* 暗室金属光标跟随微光卡片基类 */
+  .spot-card {
+    position: relative;
+    --mx: 50%;
+    --my: 50%;
+  }
+  .spot-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+    background: radial-gradient(360px circle at var(--mx) var(--my), rgba(217, 155, 82, 0.13), transparent 62%);
+  }
+  .spot-card:hover::after { opacity: 1; }
+
+  /* ==================== 序幕：打破 16:9 边界开场仪式 ==================== */
+  .prologue {
+    position: relative;
+    z-index: 2;
+    min-height: 100dvh;
+    padding: 40px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .frame-169 {
+    position: relative;
+    width: min(940px, 100%);
+    min-height: clamp(440px, 64vh, 560px);
+    padding: clamp(32px, 5vw, 60px);
+    border: 1px dashed rgba(244, 241, 234, 0.24);
+    border-radius: 4px;
+    background: linear-gradient(165deg, rgba(22, 24, 31, 0.72), rgba(10, 11, 15, 0.9));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.9s var(--ease), border-color 0.7s var(--ease), background 0.7s var(--ease), box-shadow 0.8s var(--ease);
+    box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
+    overflow: visible;
+  }
+
+  .corner {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--amber);
+    border-style: solid;
+    transition: transform 0.85s var(--ease), opacity 0.65s var(--ease);
+  }
+  .c-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .c-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .c-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .c-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .frame-169.is-broken { border-color: transparent; background: transparent; box-shadow: none; }
+  .frame-169.is-broken .c-tl { transform: translate(-48px, -36px); opacity: 0.2; }
+  .frame-169.is-broken .c-tr { transform: translate(48px, -36px); opacity: 0.2; }
+  .frame-169.is-broken .c-bl { transform: translate(-48px, 36px); opacity: 0.2; }
+  .frame-169.is-broken .c-br { transform: translate(48px, 36px); opacity: 0.2; }
+
+  .pro-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-muted);
+  }
+  .pro-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border: 1px solid rgba(217, 155, 82, 0.36);
+    border-radius: 4px; color: var(--amber-hi); background: rgba(217, 155, 82, 0.08);
+    transition: all 0.5s var(--ease);
+  }
+  .frame-169.is-broken .pro-badge { border-color: rgba(123, 235, 162, 0.36); color: #7BEBA2; background: rgba(123, 235, 162, 0.08); }
+
+  .pro-center { margin: 34px 0; }
+  .pro-kicker { font-size: clamp(14px, 1.5vw, 18px); color: var(--amber); font-weight: 600; margin-bottom: 14px; letter-spacing: 0.04em; }
+  .pro-title { font-size: clamp(36px, 5.4vw, 68px); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; }
+  .pro-title .gold {
+    background: linear-gradient(120deg, #F5CA8C 0%, #D99B52 55%, #B97B35 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .pro-sub { margin-top: 20px; font-size: clamp(14.5px, 1.4vw, 17px); color: var(--ink-soft); max-width: 580px; line-height: 1.8; }
+
+  .pro-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  .pro-ratio-note { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.08em; }
+
+  .break-btn {
+    border: none;
+    background: linear-gradient(135deg, #E8B064, #C88437);
+    color: #090A0D; font-family: var(--sans); font-size: 14.5px; font-weight: 700;
+    padding: 13px 28px; border-radius: 99px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 12px;
+    box-shadow: 0 12px 34px rgba(217, 155, 82, 0.34);
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+  }
+  .break-btn:hover { transform: translateY(-2px) scale(1.015); box-shadow: 0 18px 46px rgba(217, 155, 82, 0.5); }
+  .break-btn .pulse-ring {
+    width: 8px; height: 8px; border-radius: 50%; background: #090A0D;
+    animation: pulseDot 2s infinite;
+  }
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(9,10,13,0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(9,10,13,0); }
+    100% { box-shadow: 0 0 0 0 rgba(9,10,13,0); }
+  }
+
+  /* ==================== 三大幕单轴利落标题（彻底消除“左标题+右小字”） ==================== */
+  .exhibition { position: relative; z-index: 2; }
+
+  .act-section {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 96px 36px 88px;
+    border-top: 1px solid var(--line);
+  }
+
+  .act-head-single {
+    margin-bottom: 38px;
+  }
+  .act-num {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.18em; color: var(--amber); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .act-num::before { content: ""; width: 28px; height: 1px; background: var(--amber); }
+
+  .act-title {
+    font-size: clamp(28px, 3.6vw, 46px);
+    font-weight: 800; line-height: 1.16; letter-spacing: -0.028em;
+  }
+  .act-title span { color: var(--amber); }
+
+  /* 丝滑入场动效 */
+  .fx { opacity: 0; transform: translateY(22px); transition: opacity 0.72s var(--ease), transform 0.78s var(--ease); }
+  .fx.d1 { transition-delay: 0.08s; }
+  .fx.d2 { transition-delay: 0.16s; }
+  .fx.in { opacity: 1; transform: translateY(0); }
+
+  .sub-module {
+    margin-top: 88px;
+    padding-top: 64px;
+    border-top: 1px dashed rgba(244, 241, 234, 0.1);
+  }
+  .sub-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .sub-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--amber); margin-bottom: 6px; }
+  .sub-h { font-size: clamp(22px, 2.5vw, 32px); font-weight: 800; line-height: 1.24; letter-spacing: -0.02em; }
+
+  /* ==================== 第一幕：左右严格顶底齐平（精装 PPT vs 修长真机） ==================== */
+  .act1-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 0.68fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .stage-box {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 22px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    transition: border-color 0.3s;
+  }
+  .stage-box:hover { border-color: var(--line-hi); }
+
+  .ppt-center-wrap {
+    margin: auto 0;
+  }
+
+  .ppt-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 13px; color: var(--ink-soft);
+  }
+  .ppt-top b { color: var(--ink); font-weight: 600; }
+  .ppt-top span { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+
+  .ppt-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1A1B20;
+    cursor: zoom-in;
+  }
+  .ppt-stage img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s var(--ease); }
+  .ppt-stage:hover img { transform: scale(1.016); }
+
+  .ppt-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    margin-top: 12px;
+  }
+  .ppt-t {
+    border: 2px solid transparent; border-radius: 6px; overflow: hidden; padding: 0;
+    background: #000; aspect-ratio: 16 / 9; cursor: pointer; opacity: 0.45;
+    transition: all 0.25s var(--ease);
+  }
+  .ppt-t img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ppt-t:hover { opacity: 0.85; }
+  .ppt-t.active { border-color: var(--amber); opacity: 1; }
+
+  /* 左右底端统一对齐的极简核心落点条 */
+  .box-verdict {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bv-copy strong {
+    display: block;
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 2px;
+  }
+  .bv-copy span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+  .box-verdict .tag-bad { color: #FF8E82; font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+  .box-verdict .tag-good { color: var(--amber-hi); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+
+  /* 右侧等高真机展台 */
+  .phone-box {
+    align-items: center;
+  }
+  .phone-box-top {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .iphone-16pro {
+    position: relative;
+    width: 262px;
+    height: 528px;
+    border-radius: 47px;
+    padding: 4px;
+    background: linear-gradient(145deg, #DAD6CD 0%, #8C8880 28%, #4C4A45 52%, #9B978E 78%, #E1DDD4 100%);
+    box-shadow:
+      0 30px 68px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(255,255,255,0.22) inset,
+      0 0 56px rgba(217, 155, 82, 0.08);
+    flex-shrink: 0;
+  }
+  .iphone-16pro::before {
+    content: ""; position: absolute; left: -3px; top: 96px; width: 3px; height: 22px;
+    background: linear-gradient(180deg, #B9B5AC, #6D6A64); border-radius: 2px 0 0 2px;
+    box-shadow: 0 36px 0 0 #8E8A82, 0 74px 0 0 #8E8A82;
+  }
+  .iphone-16pro::after {
+    content: ""; position: absolute; right: -3px; top: 144px; width: 3px; height: 64px;
+    background: linear-gradient(180deg, #B9B5AC, #6D6A64); border-radius: 0 2px 2px 0;
+  }
+
+  .iphone-bezel { width: 100%; height: 100%; background: #070709; border-radius: 43px; padding: 8px; overflow: hidden; }
+  .iphone-display {
+    width: 100%; height: 100%; background: #FFF; border-radius: 35px;
+    overflow: hidden; display: flex; flex-direction: column; position: relative;
+  }
+
+  .ios-bar {
+    height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.5px; font-weight: 700; color: #111; background: #FFF;
+    position: relative; flex-shrink: 0; z-index: 6; transition: background 0.25s, color 0.25s;
+  }
+  .iphone-display.is-ppt-view .ios-bar { background: #141417; color: #F2F2F2; }
+
+  .island {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 74px; height: 20px; background: #040406; border-radius: 99px;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+  }
+  .island::after {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2B4B7C, #0D1424 70%);
+  }
+
+  .wx-bar {
+    height: 30px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(0,0,0,0.07); font-size: 10.5px; font-weight: 600;
+    color: #111; background: #FFF; flex-shrink: 0; transition: background 0.25s, color 0.25s;
+  }
+  .iphone-display.is-ppt-view .wx-bar { background: #1B1B1F; color: #EFEFEF; border-bottom-color: rgba(255,255,255,0.08); }
+  .wx-title { max-width: 158px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .phone-body { flex: 1; position: relative; overflow: hidden; background: #FFF; }
+  .phone-iframe-wrap { width: 100%; height: 100%; overflow: hidden; }
+  /* 238px 可视宽 / 390px 逻辑宽 = 0.61025 */
+  .phone-real-iframe {
+    width: 390px; height: 724px; border: none;
+    transform: scale(0.6103); transform-origin: top left;
+    background: #FFF; display: block;
+  }
+
+  .phone-ppt-view {
+    position: absolute; inset: 0; background: #101013; color: #E5E5E7;
+    display: none; flex-direction: column; justify-content: space-between;
+    padding: 14px 10px 24px;
+  }
+  .iphone-display.is-ppt-view .phone-ppt-view { display: flex; }
+  .iphone-display.is-ppt-view .phone-iframe-wrap { display: none; }
+
+  .wx-ppt-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.45); }
+  .wx-ppt-mid { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .wx-ppt-stamp { width: 100%; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+  .wx-ppt-stamp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wx-ppt-warn {
+    font-size: 9.5px; color: #FF8E82; background: rgba(224, 90, 71, 0.16);
+    border: 1px solid rgba(224, 90, 71, 0.36); padding: 5px 8px; border-radius: 4px; text-align: center; line-height: 1.48;
+  }
+  .wx-ppt-pager { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .wx-ppt-pager button {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06);
+    color: #FFF; font-size: 9.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+  }
+  .wx-ppt-pager span { font-family: var(--mono); font-size: 9.5px; color: rgba(255,255,255,0.52); }
+
+  .home-bar {
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    width: 86px; height: 4px; background: rgba(0,0,0,0.75); border-radius: 99px; z-index: 9; pointer-events: none;
+  }
+  .iphone-display.is-ppt-view .home-bar { background: rgba(255,255,255,0.68); }
+
+  /* ==================== 第二幕 2.1：真实原案沙盒 ==================== */
+  .sandbox-grid { display: grid; grid-template-columns: 1.54fr 0.46fr; gap: 24px; align-items: stretch; }
+
+  .browser-win {
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--line-hi);
+    background: #121318; display: flex; flex-direction: column;
+    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.65);
+  }
+  .bw-bar {
+    height: 38px; padding: 0 14px; background: #181A20; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .bw-dots { display: flex; gap: 6px; }
+  .bw-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.18); display: block; }
+  .bw-url {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+    background: rgba(255,255,255,0.04); padding: 3px 12px; border-radius: 99px;
+    max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .bw-tools { display: flex; gap: 6px; }
+  .bw-btn {
+    border: 1px solid var(--line-hi); background: transparent; color: var(--ink-soft);
+    font-size: 11px; padding: 3px 10px; border-radius: 5px; cursor: pointer; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .bw-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+  .bw-view { position: relative; width: 100%; height: clamp(360px, 60vh, 540px); overflow: hidden; background: #0C0D10; }
+  .bw-frame { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: none; transform-origin: top left; display: none; background: #FFF; }
+  .bw-frame.is-shown { display: block; }
+
+  .sandbox-info {
+    display: flex; flex-direction: column; justify-content: center; gap: 16px;
+    padding: 24px 22px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--line);
+  }
+  .live-dot {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: #7BEBA2;
+    white-space: nowrap;
+  }
+  .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #7BEBA2; box-shadow: 0 0 10px #7BEBA2; flex-shrink: 0; }
+  .si-head-group { display: flex; flex-direction: column; gap: 5px; }
+  .si-title { font-size: 22px; font-weight: 800; line-height: 1.24; color: var(--ink); }
+  .si-subtitle { font-size: 13px; color: var(--amber-hi); line-height: 1.45; }
+  .si-list { list-style: none; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .si-list li { padding-left: 14px; position: relative; }
+  .si-list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; background: var(--amber); border-radius: 1px; }
+  .si-list strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; margin-bottom: 3px; }
+  .si-list span { display: block; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+  .si-tip {
+    padding: 11px 13px; border-radius: 8px;
+    background: rgba(217, 155, 82, 0.08); border: 1px dashed rgba(217, 155, 82, 0.3);
+  }
+  .si-tip b { display: block; font-size: 11.5px; color: var(--amber-hi); margin-bottom: 3px; font-family: var(--mono); letter-spacing: 0.06em; }
+  .si-tip span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+
+  /* ==================== 第二幕 2.2：1 总纲 + 4 条底层心法 · 活体实验舱 ==================== */
+  .principle-banner {
+    padding: 24px 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(217, 155, 82, 0.34);
+    background: linear-gradient(90deg, rgba(217, 155, 82, 0.11), rgba(18, 20, 26, 0.72) 55%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .pb-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--amber); margin-bottom: 4px; }
+  .pb-main { font-size: clamp(20px, 2.3vw, 28px); font-weight: 800; letter-spacing: -0.02em; }
+  .pb-main span { color: var(--amber-hi); }
+  .pb-hint { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+
+  .mindset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .lab-pod {
+    background: var(--bg-card);
+    border: 1px solid var(--line-hi);
+    border-radius: 16px;
+    padding: 24px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 256px;
+    transition: border-color 0.35s var(--ease), background 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .pod-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .pod-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--amber); margin-bottom: 4px; }
+  .pod-h { font-size: 19px; font-weight: 800; line-height: 1.25; }
+  .pod-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.4; }
+
+  /* 实验舱 01：气场定制（划过色点实时变皮） */
+  .pod-swatches { display: flex; gap: 7px; align-items: center; }
+  .sw-dot {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.05);
+    color: var(--ink-soft);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.25s var(--ease);
+  }
+  .sw-dot i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .sw-dot.active { border-color: #FFF; color: #FFF; background: rgba(255,255,255,0.14); }
+
+  .pod-brand-preview {
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    transition: all 0.4s var(--ease);
+    margin-bottom: 12px;
+  }
+  .pod-brand-preview[data-skin="finance"] { background: #FFFFFF; color: #0E2336; border-color: rgba(30,155,215,0.4); }
+  .pod-brand-preview[data-skin="editorial"] { background: #FAF9F6; color: #111; border-color: rgba(216,35,30,0.4); }
+  .pod-brand-preview[data-skin="cinema"] { background: #141416; color: #F5F5F5; border-color: rgba(229,9,20,0.55); }
+  .pbp-k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 4px; }
+  .pod-brand-preview[data-skin="finance"] .pbp-k { color: #1E9BD7; }
+  .pod-brand-preview[data-skin="editorial"] .pbp-k { color: #D8231E; }
+  .pod-brand-preview[data-skin="cinema"] .pbp-k { color: #E50914; }
+  .pbp-t { font-size: 16px; font-weight: 800; line-height: 1.35; }
+
+  /* 实验舱 02：场景分流（双视角一键重组） */
+  .scene-mini {
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    min-height: 98px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 12px;
+    transition: all 0.3s var(--ease);
+  }
+  .scene-mini-nav {
+    display: flex; gap: 6px; margin-bottom: 8px;
+  }
+  .scene-mini-nav span {
+    font-size: 10px; padding: 2px 7px; border-radius: 4px;
+    background: rgba(217,155,82,0.16); color: var(--amber-hi); font-family: var(--mono);
+  }
+
+  /* 实验舱 03：表达克制（一键减负坍缩） */
+  .trim-btn {
+    border: 1px solid rgba(217, 155, 82, 0.5);
+    background: rgba(217, 155, 82, 0.12);
+    color: var(--amber-hi);
+    font-size: 11.5px; font-weight: 600;
+    padding: 5px 12px; border-radius: 99px; cursor: pointer;
+    transition: all 0.25s var(--ease);
+    white-space: nowrap;
+  }
+  .trim-btn:hover, .trim-btn.trimmed { background: var(--amber); color: #090A0D; }
+
+  .trim-stage {
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    min-height: 98px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .trim-fat { font-size: 12.5px; line-height: 1.48; color: var(--ink-soft); transition: all 0.35s var(--ease); }
+  .trim-lean { display: none; animation: fadeSoft 0.38s var(--ease); }
+  .trim-lean strong { font-size: 20px; font-weight: 800; color: var(--ink); display: block; margin-bottom: 4px; }
+  .trim-lean span { font-size: 12px; color: var(--amber-hi); }
+  .trim-stage.is-trimmed .trim-fat { display: none; }
+  .trim-stage.is-trimmed .trim-lean { display: block; }
+
+  /* 实验舱 04：留出可选择性（X光按需展开） */
+  .opt-stage {
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .opt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .opt-core { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .opt-toggle {
+    border: 1px solid var(--line-hi); background: rgba(255,255,255,0.05);
+    color: var(--amber-hi); font-size: 11.5px; font-weight: 600;
+    padding: 5px 11px; border-radius: 99px; cursor: pointer; transition: all 0.25s;
+  }
+  .opt-toggle:hover { border-color: var(--amber); background: rgba(217,155,82,0.14); }
+  .opt-drawer {
+    max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height 0.4s var(--ease), opacity 0.35s var(--ease), margin-top 0.35s var(--ease);
+    font-size: 12.5px; color: var(--ink-soft); line-height: 1.7;
+  }
+  .opt-stage.is-open .opt-drawer { max-height: 120px; opacity: 1; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-hi); }
+
+  .pod-foot { font-size: 12.5px; color: var(--ink-muted); line-height: 1.58; }
+
+  /* ==================== 第二幕 2.3：活体 3D 画廊 + 借组件五步实操法 ==================== */
+  .evo-box {
+    border: 1px solid var(--line-hi); border-radius: 16px; overflow: hidden;
+    height: clamp(300px, 44vh, 360px); display: grid; grid-template-columns: 1.48fr 0.52fr;
+    background: var(--bg-solid);
+  }
+  .evo-stage { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; padding: 18px; background: #12141A; overflow: hidden; }
+  .evo-stage.is-3d { padding: 0; background: radial-gradient(circle at 50% 42%, #1E202B 0%, #08090C 78%); cursor: grab; user-select: none; }
+  .evo-stage.is-3d:active { cursor: grabbing; }
+
+  .ring-scene { width: 100%; height: 100%; perspective: 1120px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .ring-rotor { width: 156px; height: 210px; position: relative; transform-style: preserve-3d; transition: transform 0.12s linear; }
+  .ring-card {
+    position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 20px 44px rgba(0,0,0,0.6); background: #111; cursor: pointer;
+  }
+  .ring-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .ring-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 7px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88)); color: #FFF;
+    font-size: 10.5px; font-weight: 600; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ring-hud {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(10,11,14,0.82); backdrop-filter: blur(8px);
+    border: 1px solid var(--line-hi); padding: 4px 10px; border-radius: 99px; z-index: 10;
+  }
+  .ring-hud button { border: none; background: transparent; color: var(--ink-soft); font-size: 11px; padding: 2px 7px; border-radius: 99px; cursor: pointer; }
+  .ring-hud button:hover { background: rgba(255,255,255,0.12); color: #FFF; }
+  .ring-hud span { font-family: var(--mono); font-size: 10px; color: var(--amber); }
+
+  .mock-list { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 9px; }
+  .mock-list-row { background: rgba(255,255,255,0.03); border: 1px solid var(--line); padding: 10px 14px; border-radius: 6px; font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .mock-grid { width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mock-cell { aspect-ratio: 3 / 4; border-radius: 5px; overflow: hidden; background: #1E2027; }
+  .mock-cell img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(0.45); opacity: 0.72; }
+  .mock-cell.empty { background: transparent; border: 1px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-muted); text-align: center; padding: 8px; }
+
+  .evo-aside { padding: 26px; background: rgba(15, 17, 23, 0.94); border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .evo-aside-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--amber); }
+  .evo-aside h3 { font-size: 20px; font-weight: 800; line-height: 1.3; }
+  .evo-aside p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.75; }
+
+  .five-strip { margin-top: 14px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .five-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    transition: border-color 0.25s, transform 0.25s var(--ease);
+  }
+  .five-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .five-card b { font-family: var(--mono); font-size: 10.5px; color: var(--amber); display: block; margin-bottom: 5px; }
+  .five-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 3px; }
+  .five-card span { font-size: 12px; color: var(--ink-soft); line-height: 1.5; display: block; }
+
+  /* ==================== 第二幕 2.4：SVG 流光信号总线拆产线 + 刮刀去 AI 味 ==================== */
+  .bus-shell {
+    display: grid;
+    grid-template-columns: 1fr 92px 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .bus-tracks {
+    background: var(--bg-card);
+    border: 1px solid var(--line-hi);
+    border-radius: 16px;
+    padding: 20px 18px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+
+  .track-node {
+    position: relative; text-align: left; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.02); border-radius: 12px; padding: 15px 16px 15px 18px;
+    cursor: pointer; display: grid; grid-template-columns: auto 1fr auto;
+    align-items: center; gap: 14px; transition: all 0.32s var(--ease); color: var(--ink);
+  }
+  .track-node::before {
+    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
+    border-radius: 0 4px 4px 0; background: rgba(255,255,255,0.12); transition: all 0.3s;
+  }
+  .track-node:hover { border-color: var(--line-hi); background: rgba(255,255,255,0.045); }
+  .track-node.active {
+    border-color: rgba(217, 155, 82, 0.58);
+    background: linear-gradient(90deg, rgba(217, 155, 82, 0.13), rgba(217, 155, 82, 0.02));
+  }
+  .track-node.active::before { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+
+  .tn-idx { font-family: var(--mono); font-size: 19px; font-weight: 800; color: var(--ink-muted); transition: color 0.3s; }
+  .track-node.active .tn-idx { color: var(--amber-hi); }
+  .tn-main strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .tn-main span { font-size: 12px; color: var(--ink-soft); display: block; }
+  .tn-pill { font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-muted); white-space: nowrap; }
+  .track-node.active .tn-pill { border-color: rgba(217, 155, 82, 0.45); color: var(--amber-hi); background: rgba(217, 155, 82, 0.1); }
+
+  /* 中间 SVG 流光贝塞尔信号总线 */
+  .bus-svg-bridge {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bus-svg-bridge svg { width: 100%; height: 100%; min-height: 290px; overflow: visible; }
+  .wire-bg { fill: none; stroke: rgba(244, 241, 234, 0.12); stroke-width: 1.5; }
+  .wire-lit {
+    fill: none; stroke: var(--amber); stroke-width: 2.2;
+    filter: drop-shadow(0 0 6px rgba(217, 155, 82, 0.7));
+    stroke-dasharray: 220; stroke-dashoffset: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+
+  .bus-inspector {
+    border-radius: 16px; border: 1px solid var(--line-hi);
+    background: linear-gradient(160deg, rgba(24, 26, 34, 0.94), rgba(11, 12, 17, 0.98));
+    padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .bus-inspector::after {
+    content: ""; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(217,155,82,0.16), transparent 70%); pointer-events: none;
+  }
+  .bi-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 11px; color: var(--amber);
+    letter-spacing: 0.12em; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .bi-body { margin: 18px 0; animation: fadeSoft 0.35s var(--ease); }
+  @keyframes fadeSoft { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .bi-title { font-size: 23px; font-weight: 800; line-height: 1.28; margin-bottom: 10px; }
+  .bi-desc { font-size: 13.5px; color: var(--ink-soft); line-height: 1.78; margin-bottom: 16px; }
+  .bi-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bi-box { padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); }
+  .bi-box b { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .bi-box.do b { color: #7BEBA2; }
+  .bi-box.dont b { color: #FF8E82; }
+  .bi-box span { font-size: 12.5px; color: var(--ink); line-height: 1.55; display: block; }
+  .bi-foot {
+    padding-top: 14px; border-top: 1px dashed var(--line-hi);
+    font-size: 12.5px; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .bi-foot strong { color: var(--amber-hi); }
+
+  /* 左右拖拽刮刀去 AI 味 */
+  .split-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+  .split-tip { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+  .split-presets { display: flex; gap: 6px; }
+  .split-presets button {
+    border: 1px solid var(--line-hi); background: rgba(255,255,255,0.04);
+    color: var(--ink-soft); font-size: 11.5px; padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .split-presets button:hover { background: var(--amber); color: #090A0D; border-color: var(--amber); }
+
+  .split-box {
+    position: relative; height: 276px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line-hi); user-select: none; touch-action: none; cursor: ew-resize;
+  }
+  .split-layer { position: absolute; inset: 0; padding: 28px 34px; display: flex; flex-direction: column; justify-content: center; }
+  .layer-clean { background: #FAF9F6; color: #111; }
+  .layer-clean-tag { position: absolute; top: 12px; right: 16px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #B87628; letter-spacing: 0.08em; }
+  .swiss-demo { display: grid; grid-template-columns: 0.2fr 1fr; gap: 28px; align-items: start; }
+  .swiss-idx { font-size: 62px; font-weight: 800; line-height: 0.88; color: #E2DFD9; letter-spacing: -0.04em; }
+  .swiss-idx small { display: block; font-size: 11.5px; font-weight: 500; color: #7C7972; margin-top: 8px; }
+  .swiss-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 16px; }
+  .swiss-kpi { border-bottom: 1px solid #E5E2DC; padding-bottom: 10px; }
+  .swiss-kpi strong { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .swiss-kpi em { font-style: normal; font-size: 15px; font-weight: 600; margin-left: 2px; }
+  .swiss-kpi span { display: block; font-size: 11.5px; color: #75726B; margin-top: 3px; }
+
+  .layer-ugly { background: linear-gradient(135deg, #2D1E68 0%, #1C327A 52%, #4B1D68 100%); color: #EAEEFF; clip-path: inset(0 50% 0 0); }
+  .layer-ugly-tag { position: absolute; top: 12px; left: 16px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #C7BFFF; letter-spacing: 0.08em; }
+  .split-handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--amber); transform: translateX(-1px); z-index: 10; pointer-events: none; }
+  .split-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 40px; height: 40px; border-radius: 50%; background: var(--amber); color: #090A0D;
+    font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.48), 0 0 0 3px rgba(255,255,255,0.92);
+  }
+
+  .quotes-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .q-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .q-card strong { display: block; font-size: 13px; color: var(--amber-hi); margin-bottom: 3px; }
+  .q-card span { font-size: 12px; color: var(--ink-soft); line-height: 1.5; display: block; }
+
+  /* ==================== 第三幕：从 0 到 1 完整 7 步流程 ==================== */
+  .phase-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .phase-label span { color: var(--ink-soft); font-family: var(--sans); letter-spacing: 0; font-size: 12.5px; }
+
+  .protocol-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .gate-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 18px; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color 0.3s, transform 0.3s var(--ease);
+  }
+  .gate-card:hover { border-color: rgba(217, 155, 82, 0.5); transform: translateY(-3px); }
+  .gate-num { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.12em; display: flex; justify-content: space-between; }
+  .gate-card h3 { font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .gate-lines { display: flex; flex-direction: column; gap: 6px; }
+  .gate-lines p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .gate-lock { margin-top: auto; padding-top: 11px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--amber-hi); }
+
+  .safety-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .safety-card {
+    border-radius: 14px; padding: 22px 24px;
+    background: linear-gradient(135deg, rgba(217, 155, 82, 0.11), rgba(18, 20, 26, 0.9));
+    border: 1px solid rgba(217, 155, 82, 0.34);
+    display: flex; align-items: flex-start; gap: 18px;
+  }
+  .safety-icon { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--amber-hi); line-height: 1; padding-top: 2px; flex-shrink: 0; }
+  .safety-card h4 { font-size: 17px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+  .safety-card .s-lines { display: flex; flex-direction: column; gap: 4px; }
+  .safety-card .s-lines p { font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+
+  .epilogue {
+    margin-top: 84px; padding: 64px 0 36px; border-top: 1px solid var(--line);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 36px; flex-wrap: wrap;
+  }
+  .epi-quote { font-size: clamp(28px, 3.8vw, 48px); font-weight: 800; line-height: 1.28; letter-spacing: -0.03em; max-width: 780px; }
+  .epi-quote span { color: var(--amber); }
+  .epi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+  .epi-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--amber); padding: 5px 12px; border: 1px solid rgba(217, 155, 82, 0.35); border-radius: 99px; }
+  .epi-sub { font-size: 13.5px; color: var(--ink-muted); line-height: 1.7; }
+
+  /* 隐藏演讲提词器 & 灯箱 */
+  .note-drawer {
+    position: fixed; top: 68px; right: 20px; width: min(380px, calc(100vw - 32px));
+    background: rgba(14, 15, 21, 0.96); backdrop-filter: blur(16px);
+    border: 1px solid rgba(217, 155, 82, 0.35); border-radius: 12px; padding: 16px 18px;
+    z-index: 195; display: none; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+  }
+  .note-drawer.open { display: block; animation: fadeSoft 0.25s var(--ease); }
+  .note-drawer b { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--amber); display: block; margin-bottom: 6px; }
+  .note-drawer p { font-size: 13px; color: var(--ink-soft); line-height: 1.78; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(6, 7, 10, 0.95); backdrop-filter: blur(12px);
+    z-index: 320; display: none; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 24px 80px rgba(0,0,0,0.7); }
+
+  /* ==================== 移动端自适应 ==================== */
+  @media (max-width: 960px) {
+    .nav-hover-zone { display: none; }
+    .nav-shell {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1; pointer-events: auto;
+      top: 10px; padding: 5px 8px 5px 12px; gap: 8px;
+    }
+    .nav-brand span, .nav-note-btn { display: none; }
+    .nav-act { font-size: 12px; padding: 5px 10px; }
+
+    .prologue { padding: 72px 16px 36px; min-height: 92dvh; }
+    .frame-169 { min-height: auto; padding: 26px 20px; }
+    .act-section { padding: 72px 18px 64px; }
+    .sub-module { margin-top: 56px; padding-top: 44px; }
+
+    .act1-grid, .sandbox-grid, .mindset-grid, .evo-box, .bus-shell, .safety-row, .swiss-demo {
+      grid-template-columns: 1fr; gap: 20px;
+    }
+    .bus-svg-bridge { display: none; }
+    .five-strip, .protocol-grid, .bi-rules, .swiss-kpis, .quotes-row { grid-template-columns: 1fr; }
+    .evo-box { height: auto; }
+    .evo-stage { min-height: 270px; }
+    .evo-aside { border-left: none; border-top: 1px solid var(--line); }
+    .bw-view { height: 260px; }
+    .split-box { height: 320px; }
+    .split-layer { padding: 36px 18px 18px; }
+    .swiss-idx { font-size: 40px; }
+    .swiss-kpi strong { font-size: 26px; }
+    .epi-side { align-items: flex-start; text-align: left; }
+    .iphone-16pro { width: 248px; height: 500px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-wire" id="progressWire"></div>
+
+<!-- 顶边隐形悬停唤醒热区（平时绝不挡标题） -->
+<div class="nav-hover-zone" id="navHoverZone" title="移入呼出三幕导航">
+  <div class="nav-peek-handle"></div>
+</div>
+
+<!-- 悬浮三幕极简导航（桌面鼠标贴顶滑落，移出优雅收起） -->
+<header class="nav-shell" id="navShell">
+  <button class="nav-brand" id="backPrologue" title="回到序幕重新破框">
+    <i></i><span>MADTALK VOL.07</span>
+  </button>
+  <span class="nav-sep"></span>
+  <nav class="nav-acts" id="navActs">
+    <button class="nav-act active" data-target="act-1">01 破局</button>
+    <button class="nav-act" data-target="act-2">02 案例与心法</button>
+    <button class="nav-act" data-target="act-3">03 落地流程</button>
+  </nav>
+  <button class="nav-note-btn" id="noteToggle">提词</button>
+</header>
+
+<aside class="note-drawer" id="noteDrawer">
+  <b id="noteHeading">SPEAKER NOTE · 序幕</b>
+  <p id="noteBody"></p>
+</aside>
+
+<!-- ==================== 序幕：打破 16:9 边界开场仪式 ==================== -->
+<section class="prologue" id="prologue" data-act-note="序幕（2 分钟）：先停在这只 16:9 旧式画框里，笑着自曝不懂代码、只是做了十年 PPT 的策划人。说完“今天咱们一起打破 16:9 边界”，按下琥珀金按钮，框线溶解，正式推入第一幕。">
+  <div class="frame-169" id="frame169">
+    <span class="corner c-tl"></span>
+    <span class="corner c-tr"></span>
+    <span class="corner c-bl"></span>
+    <span class="corner c-br"></span>
+
+    <div class="pro-meta">
+      <span class="pro-badge" id="proBadge">LEGACY CANVAS · 16:9 SLIDE · 48.6 MB</span>
+      <span>2026.12.10 · PART 1（30 MIN）</span>
+    </div>
+
+    <div class="pro-center">
+      <div class="pro-kicker">MadTalk Vol.07 · AI 实战局</div>
+      <h1 class="pro-title">
+        不写一行代码，<br />
+        把 AI 玩成你的<span class="gold">交付外挂</span>。
+      </h1>
+      <p class="pro-sub">
+        AI 不止会写方案，还能直接替你“交活”。<br />
+        把提案、年度述职、栏目接单，做成一条客户点开就能互动的链接。
+      </p>
+    </div>
+
+    <div class="pro-foot">
+      <span class="pro-ratio-note" id="proRatioNote">所有案例均来自真实大客户交付原案 · 零代码实操</span>
+      <button class="break-btn" id="breakBtn">
+        <span class="pulse-ring"></span>
+        <span>打破 16:9 边界 · 进入展厅</span>
+        <span>↓</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<main class="exhibition">
+
+  <!-- ==================== 第一幕 · 破局：左右严格顶底齐平对照 ==================== -->
+  <section class="act-section" id="act-1" data-act-note="第一幕·破局（5 分钟）：左边切 5 张卷成海报的真实 PPT，右边手机同步变同一张海报、缩成巴掌大蚂蚁字。接着一拨上面滑动开关切到「手机看真网页」，直接上下滑已修好柱状图的真实《国寿 2026 年度总结》！">
+    <div class="act-head-single fx">
+      <div class="act-num">ACT 01 / THE BREAKTHROUGH</div>
+      <h2 class="act-title">PPT 已经卷成海报，手机打开却是<span>一场灾难</span>。</h2>
+    </div>
+
+    <div class="act1-grid">
+      <!-- 左侧：精装海报 PPT 展台（主体垂直居中，消除下方空洞） -->
+      <div class="stage-box spot-card fx d1">
+        <div class="ppt-center-wrap">
+          <div class="ppt-top">
+            <b id="pptLabel">国寿金旗奖 · 雕花海报风 PPT</b>
+            <span id="pptIdx">01 / 05 · 点击画面放大</span>
+          </div>
+          <div class="ppt-stage" id="pptHeroBox">
+            <img id="pptHeroImg" src="assets/ppt_guoshou_award.jpg" alt="真实精装 PPT" />
+          </div>
+          <div class="ppt-strip" id="pptThumbs">
+            <button class="ppt-t active" data-src="assets/ppt_guoshou_award.jpg" data-label="国寿金旗奖 · 雕花海报风 PPT"><img src="assets/ppt_guoshou_award.jpg" alt="" /></button>
+            <button class="ppt-t" data-src="assets/ppt_guoshou_ship.jpg" data-label="国寿效能对比 · 翡翠帆船视觉 PPT"><img src="assets/ppt_guoshou_ship.jpg" alt="" /></button>
+            <button class="ppt-t" data-src="assets/ppt_puyin_cover.jpg" data-label="浦银理财 · 3D毛毡外滩封面 PPT"><img src="assets/ppt_puyin_cover.jpg" alt="" /></button>
+            <button class="ppt-t" data-src="assets/ppt_puyin_story.jpg" data-label="浦银理财 · 绘本故事风内页 PPT"><img src="assets/ppt_puyin_story.jpg" alt="" /></button>
+            <button class="ppt-t" data-src="assets/ppt_event_overview.jpg" data-label="线下活动总览 · 高密度排布 PPT"><img src="assets/ppt_event_overview.jpg" alt="" /></button>
+          </div>
+        </div>
+
+        <div class="box-verdict">
+          <div class="bv-copy">
+            <strong>桌面美如绘本，内容反而被装饰淹没</strong>
+            <span>发到手机更是几十兆下载慢、横屏翻页断层</span>
+          </div>
+          <span class="tag-bad">16:9 困局</span>
+        </div>
+      </div>
+
+      <!-- 右侧：等高真机双态展台（严格顶底对齐左侧） -->
+      <div class="stage-box phone-box spot-card fx d2">
+        <div class="phone-box-top">
+          <div class="slide-group" id="phoneModeSeg">
+            <button class="sg-btn is-lit is-danger-txt active" data-pm="ppt" data-danger="1">手机看 PPT</button>
+            <button class="sg-btn" data-pm="web">手机看真网页</button>
+          </div>
+        </div>
+
+        <div class="iphone-16pro">
+          <div class="iphone-bezel">
+            <div class="iphone-display is-ppt-view" id="iphoneDisplay">
+              <div class="ios-bar">
+                <span>9:41</span>
+                <div class="island"></div>
+                <div style="display:flex;gap:4px;font-size:9px;"><span>5G</span><span>100%</span></div>
+              </div>
+              <div class="wx-bar">
+                <span>×</span>
+                <span class="wx-title" id="wxTitle">2026项目提案_终版.pptx</span>
+                <span>•••</span>
+              </div>
+
+              <div class="phone-body">
+                <div class="phone-ppt-view">
+                  <div class="wx-ppt-meta"><span>微信文件预览</span><span>48.6 MB</span></div>
+                  <div class="wx-ppt-mid">
+                    <div class="wx-ppt-stamp"><img id="wxPptImg" src="assets/ppt_guoshou_award.jpg" alt="手机打开PPT实况" /></div>
+                    <div class="wx-ppt-warn">16:9 横图缩成巴掌大<br />字小成蚂蚁 · 翻页断层</div>
+                  </div>
+                  <div class="wx-ppt-pager">
+                    <button id="wxPrev">上一页</button>
+                    <span id="wxPageNum">1 / 5</span>
+                    <button id="wxNext">下一页</button>
+                  </div>
+                </div>
+
+                <div class="phone-iframe-wrap">
+                  <iframe class="phone-real-iframe" id="phoneRealFrame" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘手机端"></iframe>
+                </div>
+              </div>
+              <div class="home-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box-verdict" style="width:100%;">
+          <div class="bv-copy" id="phoneVerdict">
+            <strong>海报缩成邮票，字小到看不清</strong>
+            <span>点左图同步看手机实况</span>
+          </div>
+          <span class="tag-bad" id="phoneTag">切真网页</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第二幕 · 案例与心法 ==================== -->
+  <section class="act-section" id="act-2" data-act-note="第二幕·案例与心法（16 分钟，核心高潮）：1）真网页沙盒直接操作 3 份原案（国寿柱状图现已饱满显现）；2）滑/点 4 座活体心法实验舱，当场演活 1 总纲 + 4 心法；3）拖 3D 环形画廊讲借组件五步实操；4）点三轨流光总线拆产线 + 拖刮刀去 AI 味。">
+    <div class="act-head-single fx">
+      <div class="act-num">ACT 02 / CASES &amp; CRAFT</div>
+      <h2 class="act-title">三个真实原案，与背后的<span>底层心法</span>。</h2>
+    </div>
+
+    <!-- 2.1 三大真实交付原案现场互动 -->
+    <div class="fx d1">
+      <div class="sub-head">
+        <div>
+          <div class="sub-k">2.1 / LIVE DELIVERABLES SANDBOX</div>
+          <h3 class="sub-h">换个思路交方案：窗口内直接操作原案</h3>
+        </div>
+        <div class="slide-group sq" id="s3Tabs">
+          <button class="sg-btn is-lit active" data-case="ab">01 能跳讲 · AB联博提案</button>
+          <button class="sg-btn" data-case="annual">02 零压力 · 国寿述职</button>
+          <button class="sg-btn" data-case="cinema">03 3D画廊 · 抖音接单</button>
+        </div>
+      </div>
+
+      <div class="sandbox-grid">
+        <div class="browser-win">
+          <div class="bw-bar">
+            <span class="bw-dots"><i></i><i></i><i></i></span>
+            <span class="bw-url" id="lbUrl">sites.dev.madfireai.com/ab-proposal-2027</span>
+            <div class="bw-tools">
+              <button class="bw-btn" id="lbReload">重置 ↻</button>
+              <a class="bw-btn" id="lbOpenNew" href="https://sites.dev.madfireai.com/af1b329c-5351-40aa-a4ff-0bab490a0371/" target="_blank" rel="noopener">新窗全屏 ↗</a>
+            </div>
+          </div>
+          <div class="bw-view" id="lbViewport">
+            <iframe class="bw-frame is-shown" id="frame-ab" data-src="works/ab-proposal.html" title="AB 联博真实网页"></iframe>
+            <iframe class="bw-frame" id="frame-annual" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘"></iframe>
+            <iframe class="bw-frame" id="frame-cinema" data-src="works/guoshou-cinema.html" title="国寿抖音栏目真实网页"></iframe>
+          </div>
+        </div>
+
+        <div class="sandbox-info spot-card">
+          <div class="live-dot">LIVE · 窗口内可直接操作</div>
+          <div class="si-head-group">
+            <h4 class="si-title" id="s3Title"></h4>
+            <div class="si-subtitle" id="s3Sub"></div>
+          </div>
+          <ul class="si-list" id="s3Bullets"></ul>
+          <div class="si-tip" id="s3TryTip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 真正底层心法：1 总纲 + 4 座活体实验舱 -->
+    <div class="sub-module fx">
+      <div class="sub-head">
+        <div>
+          <div class="sub-k">2.2 / CORE PHILOSOPHY · LIVE SPECIMENS</div>
+          <h3 class="sub-h">我的底层心法：1 条总纲 × 4 条原则</h3>
+        </div>
+      </div>
+
+      <div class="principle-banner spot-card">
+        <div>
+          <div class="pb-tag">FIRST PRINCIPLE · 总纲</div>
+          <div class="pb-main">一切排版、UI 与交互，都只为<span>内容</span>服务。</div>
+        </div>
+        <span class="pb-hint">下方 4 张卡片均可现场直接触发体验 ↓</span>
+      </div>
+
+      <div class="mindset-grid">
+        <!-- 心法 01：气场定制（鼠标一划换肤） -->
+        <div class="lab-pod spot-card">
+          <div class="pod-top">
+            <div>
+              <div class="pod-k">PRINCIPLE 01</div>
+              <h4 class="pod-h">气场定制</h4>
+              <div class="pod-sub">网页必须长出甲方调性</div>
+            </div>
+            <div class="pod-swatches" id="podSwatches">
+              <button class="sw-dot active" data-skin="finance"><i style="background:#1E9BD7;"></i>联博</button>
+              <button class="sw-dot" data-skin="editorial"><i style="background:#D8231E;"></i>年报</button>
+              <button class="sw-dot" data-skin="cinema"><i style="background:#E50914;border:1px solid #555;"></i>影院</button>
+            </div>
+          </div>
+
+          <div class="pod-brand-preview" id="podBrandPreview" data-skin="finance">
+            <div class="pbp-k" id="pbpK">AB ALLIANCEBERNSTEIN · 外资金融</div>
+            <div class="pbp-t" id="pbpT">白底冷静金融蓝，告别千篇一律的模板味</div>
+          </div>
+          <div class="pod-foot">鼠标划过右上色点体验，不同甲方绝不套同一张皮。</div>
+        </div>
+
+        <!-- 心法 02：场景分流（双视角一键重组） -->
+        <div class="lab-pod spot-card">
+          <div class="pod-top">
+            <div>
+              <div class="pod-k">PRINCIPLE 02</div>
+              <h4 class="pod-h">场景分流</h4>
+              <div class="pod-sub">“自己讲”和“客户自读”是两套架构</div>
+            </div>
+            <div class="slide-group" id="podSceneSeg" style="padding:3px;">
+              <button class="sg-btn is-lit active" data-sc="talk" style="padding:4px 10px;font-size:11px;">上台嘴讲</button>
+              <button class="sg-btn" data-sc="read" style="padding:4px 10px;font-size:11px;">客户自读</button>
+            </div>
+          </div>
+
+          <div class="scene-mini" id="podSceneView">
+            <div style="font-size:20px;font-weight:800;text-align:center;letter-spacing:-0.02em;">大字留白 · 听我说</div>
+          </div>
+          <div class="pod-foot">提案用顺着口播节奏走；自读版必须导航直观、一眼懂。</div>
+        </div>
+
+        <!-- 心法 03：表达克制（一键减负坍缩） -->
+        <div class="lab-pod spot-card">
+          <div class="pod-top">
+            <div>
+              <div class="pod-k">PRINCIPLE 03</div>
+              <h4 class="pod-h">表达克制</h4>
+              <div class="pod-sub">替阅读者减负，消灭文字墙</div>
+            </div>
+            <button class="trim-btn" id="trimBtn">一键减负 →</button>
+          </div>
+
+          <div class="trim-stage" id="trimStage">
+            <div class="trim-fat">
+              本项目依托全链路数字化内容运营矩阵，深度耦合新媒体平台流量分发算法机制，全面强化品牌在年轻消费群体中的心智渗透率与多维互动转化效能，持续沉淀长效社交品牌资产，最终实现全网曝光与美誉度的跨越式协同增长。
+            </div>
+            <div class="trim-lean">
+              <strong>一年从 0 到 1，斩获金旗奖金奖。</strong>
+              <span>删掉 80% 废话 · 语义断句 · 留足呼吸</span>
+            </div>
+          </div>
+          <div class="pod-foot">一图能懂不加字，一句能清不堆段。</div>
+        </div>
+
+        <!-- 心法 04：留出可选择性（X 光按需展开） -->
+        <div class="lab-pod spot-card">
+          <div class="pod-top">
+            <div>
+              <div class="pod-k">PRINCIPLE 04</div>
+              <h4 class="pod-h">留出可选择性</h4>
+              <div class="pod-sub">重点外露，绝不向甲方强加信息</div>
+            </div>
+          </div>
+
+          <div class="opt-stage" id="optStage">
+            <div class="opt-head">
+              <span class="opt-core">外页只留 3 页核心结论</span>
+              <button class="opt-toggle" id="optToggle">按需展开细节 +</button>
+            </div>
+            <div class="opt-drawer">
+              分镜脚本与完整口播文稿全部藏在弹窗和折叠层里。<br />
+              想深看就点开，不想看绝不制造阅读压力。
+            </div>
+          </div>
+          <div class="pod-foot">把阅读主动权交还给甲方，重点入眼、细节按需取用。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 实战拆解：活体 3D 旋转画廊 + 借组件五步实操法 -->
+    <div class="sub-module fx">
+      <div class="sub-head">
+        <div>
+          <div class="sub-k">2.3 / COMPONENT BORROWING · PRACTICAL CASE</div>
+          <h3 class="sub-h">当作品量不多时，为什么搬来 3D 画廊？</h3>
+        </div>
+        <div class="slide-group sq" id="evoTabs">
+          <button class="sg-btn" data-emode="list">① 文字</button>
+          <button class="sg-btn" data-emode="grid">② 网格</button>
+          <button class="sg-btn is-lit active" data-emode="ring3d">③ 3D 旋转画廊</button>
+        </div>
+      </div>
+
+      <div class="evo-box">
+        <div class="evo-stage is-3d" id="evoVisual"></div>
+        <div class="evo-aside">
+          <div class="evo-aside-k" id="evoK"></div>
+          <h3 id="evoTitle"></h3>
+          <p id="evoDesc"></p>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:13px;">
+        <strong style="color:var(--ink);">🔧 实操小抄｜外部借组件 · 五步操作法</strong>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--amber);">直接抄走</span>
+      </div>
+      <div class="five-strip">
+        <div class="five-card spot-card"><b>STEP 01</b><strong>先定表达目的</strong><span>想清楚是展示少而精，还是做对比</span></div>
+        <div class="five-card spot-card"><b>STEP 02</b><strong>组件站找现成</strong><span>去组件分享站挑顺眼的交互原型</span></div>
+        <div class="five-card spot-card"><b>STEP 03</b><strong>直接喂给 AI</strong><span>把演示效果或源码丢给风火轮复刻</span></div>
+        <div class="five-card spot-card"><b>STEP 04</b><strong>换皮融品牌</strong><span>替换甲方配色与真封面，去陌生感</span></div>
+        <div class="five-card spot-card"><b>STEP 05</b><strong>做减法保流畅</strong><span>砍掉多余特效，确保手机端不卡顿</span></div>
+      </div>
+    </div>
+
+    <!-- 2.4 两个高阶野路子：SVG 流光信号总线拆产线 + 刮刀去 AI 味 -->
+    <div class="sub-module fx">
+      <div class="sub-head">
+        <div>
+          <div class="sub-k">2.4 / TWO PRO WORKFLOWS</div>
+          <h3 class="sub-h">两个高阶野路子：拆产线 &amp; 去 AI 味</h3>
+        </div>
+        <div class="slide-group sq" id="s5Switcher">
+          <button class="sg-btn is-lit active" data-s5="pipe">野路子 ① 多窗口拆产线</button>
+          <button class="sg-btn" data-s5="deai">野路子 ② 刮刀去 AI 味</button>
+        </div>
+      </div>
+
+      <!-- 野路子 ①：三轨 SVG 流光信号总线 -->
+      <div id="s5PipeView">
+        <div class="bus-shell">
+          <div class="bus-tracks" id="busTracks"></div>
+
+          <!-- 实时发光 SVG 贝塞尔信号总线 -->
+          <div class="bus-svg-bridge" aria-hidden="true">
+            <svg viewBox="0 0 92 300" preserveAspectRatio="none">
+              <path id="w0" class="wire-bg" d="M 0 54 C 46 54, 46 150, 92 150" />
+              <path id="w1" class="wire-bg" d="M 0 150 C 46 150, 46 150, 92 150" />
+              <path id="w2" class="wire-bg" d="M 0 246 C 46 246, 46 150, 92 150" />
+              <path id="wireLit" class="wire-lit" d="M 0 54 C 46 54, 46 150, 92 150" />
+              <circle r="3.5" fill="#F4C482">
+                <animateMotion id="wirePulse" dur="1.6s" repeatCount="indefinite" path="M 0 54 C 46 54, 46 150, 92 150" />
+              </circle>
+            </svg>
+          </div>
+
+          <div class="bus-inspector spot-card" id="busInspector"></div>
+        </div>
+      </div>
+
+      <!-- 野路子 ②：左右拖拽刮刀对照滑杆 -->
+      <div id="s5DeaiView" style="display:none;">
+        <div class="split-head">
+          <span class="split-tip">← 左右拖拽中间琥珀金手柄，现场把廉价 AI 味“刮干净” →</span>
+          <div class="split-presets">
+            <button data-pct="94">看 AI 初稿</button>
+            <button data-pct="50">50% 对撞</button>
+            <button data-pct="4">看交稿版</button>
+          </div>
+        </div>
+
+        <div class="split-box" id="splitBox">
+          <div class="split-layer layer-clean">
+            <span class="layer-clean-tag">AFTER · 调教后交稿版</span>
+            <div class="swiss-demo">
+              <div class="swiss-idx">01<small>年度概览</small></div>
+              <div>
+                <p style="font-size:15px;color:#333;line-height:1.75;max-width:560px;">
+                  开号一年，从 0 起步，把百年国寿讲给年轻人听。<br/>
+                  账号运营案例斩获 2026 年金旗奖社交媒体运营金奖。
+                </p>
+                <div class="swiss-kpis">
+                  <div class="swiss-kpi"><strong>116</strong><em>条</em><span>累计发布作品</span></div>
+                  <div class="swiss-kpi"><strong>近50</strong><em>万</em><span>账号粉丝</span></div>
+                  <div class="swiss-kpi"><strong style="color:#C83A27;">超460</strong><em>万</em><span>累计获赞</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-layer layer-ugly" id="uglyLayer">
+            <span class="layer-ugly-tag">BEFORE · AI 默认习作分</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;margin-top:8px;">
+              <span style="font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(138,124,255,0.35);border:1px solid #9F92FF;">🔥 AI 全域赋能</span>
+              <span style="font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(138,124,255,0.35);border:1px solid #9F92FF;">🚀 效能跃升 300%</span>
+              <span style="font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(138,124,255,0.35);border:1px solid #9F92FF;">✨ 数字化闭环</span>
+            </div>
+            <p style="font-size:13.5px;line-height:1.42;opacity:0.9;max-width:860px;">
+              开号一年以来，本项目依托前沿全链路数字营销战略框架，深度融合短视频平台推荐算法与年轻化品牌传播矩阵，通过高频精细化内容运营、多维数据复盘与跨渠道互动渗透，累计发布优质视频内容一百一十六条，全网粉丝规模突破近五十万大关，累计获赞量超过四百六十万次，全面实现了百年品牌在年轻客群中的心智破圈与长效资产沉淀。
+            </p>
+            <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+              <span style="font-size:12px;padding:6px 12px;border-radius:6px;background:linear-gradient(90deg,#6366F1,#EC4899);">探索更多详情</span>
+              <span style="font-size:12px;padding:6px 12px;border-radius:6px;background:linear-gradient(90deg,#6366F1,#EC4899);">一键生成报告</span>
+              <span style="font-size:12px;padding:6px 12px;border-radius:6px;background:linear-gradient(90deg,#6366F1,#EC4899);">查看全部数据</span>
+            </div>
+          </div>
+
+          <div class="split-handle" id="splitHandle"><div class="split-knob">↔</div></div>
+        </div>
+
+        <div class="quotes-row">
+          <div class="q-card spot-card"><strong>“字多得喘不过气”</strong><span>强制断句换行，一句能懂不加小字</span></div>
+          <div class="q-card spot-card"><strong>“空洞像习作分”</strong><span>拒绝套娃模板，单页只留 1 个主点色</span></div>
+          <div class="q-card spot-card"><strong>“工程感太重”</strong><span>砍掉蓝紫发光渐变，拉出呼吸留白</span></div>
+          <div class="q-card spot-card"><strong>“像割裂的假壳”</strong><span>删掉无用装饰按钮，改需求同步清旧</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第三幕 · 落地流程：从 0 到 1 的 7 步标准流程 ==================== -->
+  <section class="act-section" id="act-3" data-act-note="第三幕·落地流程（6 分钟）：前面第二幕讲的是判断好坏的「心法」，这一幕讲从 0 到 1 怎么一步步做出来的「7 步标准流程」。先讲 1→5 从大到小逐层确认（改 20 轮不翻车的秘密），再落到 6→7 两步交付保命兜底（真机测手机 + 转标准 Word）。">
+    <div class="act-head-single fx">
+      <div class="act-num">ACT 03 / STEP-BY-STEP WORKFLOW</div>
+      <h2 class="act-title">从 0 到 1：我做一个网页的<span> 7 步流程</span>。</h2>
+    </div>
+
+    <div class="phase-label fx d1">PHASE 01 · 制作五步 <span>从大到小逐层确认，前一步没定稿绝不往下画（改 20 轮不翻车的秘密）</span></div>
+
+    <div class="protocol-grid fx d1">
+      <div class="gate-card spot-card">
+        <div class="gate-num"><span>STEP 01</span><span>先定神</span></div>
+        <h3>定整体逻辑</h3>
+        <div class="gate-lines">
+          <p>先理清汇报顺序与故事线</p>
+          <p>逻辑没拍板，绝不出网页</p>
+        </div>
+        <div class="gate-lock">产出 · 干净大纲</div>
+      </div>
+
+      <div class="gate-card spot-card">
+        <div class="gate-num"><span>STEP 02</span><span>定形态</span></div>
+        <h3>定展现架构</h3>
+        <div class="gate-lines">
+          <p>定好滑到底、切屏还是跳转</p>
+          <p>定好哪些藏进弹窗与折叠</p>
+        </div>
+        <div class="gate-lock">产出 · 分层结构</div>
+      </div>
+
+      <div class="gate-card spot-card">
+        <div class="gate-num"><span>STEP 03</span><span>做减法</span></div>
+        <h3>定每页露字</h3>
+        <div class="gate-lines">
+          <p>文字没删精简，绝不画网页</p>
+          <p>一图能懂不加字，省 80% 返工</p>
+        </div>
+        <div class="gate-lock">产出 · 精简露字</div>
+      </div>
+
+      <div class="gate-card spot-card">
+        <div class="gate-num"><span>STEP 04</span><span>把审美</span></div>
+        <h3>定视觉风格</h3>
+        <div class="gate-lines">
+          <p>网页出炉先看整体品牌气场</p>
+          <p>大方向稳了，再去抠小细节</p>
+        </div>
+        <div class="gate-lock">产出 · 高定初稿</div>
+      </div>
+
+      <div class="gate-card spot-card">
+        <div class="gate-num"><span>STEP 05</span><span>克制加</span></div>
+        <h3>调交互动效</h3>
+        <div class="gate-lines">
+          <p>动画永远排在最后一步</p>
+          <p>按场景克制加，绝不花哨炫技</p>
+        </div>
+        <div class="gate-lock">产出 · 丝滑成稿</div>
+      </div>
+    </div>
+
+    <div class="phase-label fx d2" style="margin-top:34px;">PHASE 02 · 交付两步 <span>服务大客户与国企最真实的保命兜底</span></div>
+
+    <div class="safety-row fx d2">
+      <div class="safety-card spot-card">
+        <div class="safety-icon">06</div>
+        <div>
+          <h4>多机型真机测手机</h4>
+          <div class="s-lines">
+            <p>客户九成在微信里拿手机点开</p>
+            <p>交活前真机滑一遍：字不挤、图不裁、交互顺手</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="safety-card spot-card">
+        <div class="safety-icon">07</div>
+        <div>
+          <h4>一键转标准公文 Word</h4>
+          <div class="s-lines">
+            <p>网页用来提案破局、建立专属感</p>
+            <p>Word 方便甲方改字、存档、向上层汇报兜底</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="epilogue fx">
+      <h2 class="epi-quote">
+        工具从 PPT 换成 AI，<br />
+        打动甲方的依然是<span>对内容的克制</span>，<br />
+        与<span>对阅读者的体贴</span>。
+      </h2>
+      <div class="epi-side">
+        <span class="epi-tag">PART 1 FINISHED · SEE YOU IN PART 3 TALK</span>
+        <p class="epi-sub">
+          先想清楚你想让客户看什么、怎么看最省力。<br />
+          剩下的代码与交互，放心交给 AI 去替你“交活”。
+        </p>
+      </div>
+    </footer>
+  </section>
+
+</main>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="全屏预览" /></div>
+
+<script>
+(function() {
+  /* ==================== 0. 通用物理滑动高光胶囊引擎（Sliding Pill） ==================== */
+  function initSlidingGroup(el) {
+    if (!el) return;
+    const ind = document.createElement('div');
+    ind.className = 'slide-indicator';
+    el.prepend(ind);
+    const btns = Array.from(el.querySelectorAll('.sg-btn'));
+
+    function moveTo(target) {
+      if (!target) return;
+      ind.style.width = target.offsetWidth + 'px';
+      ind.style.transform = `translateX(${target.offsetLeft}px)`;
+      const isDanger = target.dataset.danger === '1';
+      ind.classList.toggle('is-danger', isDanger);
+      btns.forEach(b => {
+        const lit = b === target;
+        b.classList.toggle('is-lit', lit);
+        b.classList.toggle('is-danger-txt', lit && isDanger);
+      });
+    }
+
+    function snapActive() {
+      const act = el.querySelector('.sg-btn.active') || btns[0];
+      moveTo(act);
+    }
+
+    btns.forEach(btn => {
+      btn.addEventListener('mouseenter', () => moveTo(btn));
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        moveTo(btn);
+      });
+    });
+    el.addEventListener('mouseleave', snapActive);
+    window.addEventListener('resize', snapActive);
+    requestAnimationFrame(snapActive);
+    setTimeout(snapActive, 220);
+  }
+
+  document.querySelectorAll('.slide-group').forEach(initSlidingGroup);
+
+  /* ==================== 0.5 暗室金属光标跟随边缘微光 ==================== */
+  document.querySelectorAll('.spot-card').forEach(card => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ==================== 1. 顶边悬停滑落导航 + 破框仪式 + 滚动显现 ==================== */
+  const frame169 = document.getElementById('frame169');
+  const breakBtn = document.getElementById('breakBtn');
+  const proBadge = document.getElementById('proBadge');
+  const proRatioNote = document.getElementById('proRatioNote');
+  const progressWire = document.getElementById('progressWire');
+  const navShell = document.getElementById('navShell');
+  const navHoverZone = document.getElementById('navHoverZone');
+  const navActs = Array.from(document.querySelectorAll('.nav-act'));
+  const noteDrawer = document.getElementById('noteDrawer');
+  const noteHeading = document.getElementById('noteHeading');
+  const noteBody = document.getElementById('noteBody');
+  const noteToggle = document.getElementById('noteToggle');
+
+  let navHideTimer = null;
+  function showNav() {
+    if (window.innerWidth <= 960) return;
+    if (navHideTimer) clearTimeout(navHideTimer);
+    navShell.classList.add('is-shown');
+  }
+  function scheduleHideNav() {
+    if (window.innerWidth <= 960) return;
+    if (navHideTimer) clearTimeout(navHideTimer);
+    navHideTimer = setTimeout(() => {
+      if (!noteDrawer.classList.contains('open')) navShell.classList.remove('is-shown');
+    }, 520);
+  }
+  navHoverZone.addEventListener('mouseenter', showNav);
+  navShell.addEventListener('mouseenter', showNav);
+  navHoverZone.addEventListener('mouseleave', scheduleHideNav);
+  navShell.addEventListener('mouseleave', scheduleHideNav);
+
+  function enterExhibition(doScroll) {
+    if (!document.body.classList.contains('has-entered')) {
+      document.body.classList.add('has-entered');
+      frame169.classList.add('is-broken');
+      proBadge.textContent = 'LIVE WEB CANVAS · UNBOUNDED';
+      proRatioNote.textContent = '边界已打破 · 鼠标移至屏幕最上沿可随时呼出三幕导航';
+    }
+    if (doScroll) {
+      setTimeout(() => {
+        document.getElementById('act-1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 260);
+    }
+  }
+  breakBtn.addEventListener('click', () => enterExhibition(true));
+
+  document.getElementById('backPrologue').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      frame169.classList.remove('is-broken');
+      proBadge.textContent = 'LEGACY CANVAS · 16:9 SLIDE · 48.6 MB';
+      proRatioNote.textContent = '所有案例均来自真实大客户交付原案 · 零代码实操';
+    }, 450);
+  });
+
+  navActs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      enterExhibition(false);
+      const t = document.getElementById(btn.dataset.target);
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  noteToggle.addEventListener('click', () => {
+    const open = noteDrawer.classList.toggle('open');
+    noteToggle.classList.toggle('on', open);
+    if (!open) scheduleHideNav();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('lightbox');
+    if (lb.classList.contains('open')) { if (e.key === 'Escape') lb.classList.remove('open'); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && window.scrollY < 120 && !document.body.classList.contains('has-entered')) {
+      e.preventDefault(); enterExhibition(true);
+    }
+  });
+
+  const fxEls = Array.from(document.querySelectorAll('.fx'));
+  const actSections = [
+    { id: 'prologue', name: 'SPEAKER NOTE · 序幕' },
+    { id: 'act-1', name: 'SPEAKER NOTE · 第一幕 破局' },
+    { id: 'act-2', name: 'SPEAKER NOTE · 第二幕 案例与心法' },
+    { id: 'act-3', name: 'SPEAKER NOTE · 第三幕 落地流程' }
+  ];
+
+  function onScroll() {
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    progressWire.style.width = Math.min(100, (window.scrollY / maxS) * 100) + '%';
+
+    if (window.scrollY > window.innerHeight * 0.3 && !document.body.classList.contains('has-entered')) {
+      enterExhibition(false);
+    }
+
+    const vh = window.innerHeight;
+    fxEls.forEach(el => {
+      if (!el.classList.contains('in') && el.getBoundingClientRect().top < vh * 0.94) el.classList.add('in');
+    });
+
+    let currentAct = actSections[0];
+    actSections.forEach(a => {
+      const el = document.getElementById(a.id);
+      if (el && el.getBoundingClientRect().top <= vh * 0.42) currentAct = a;
+    });
+    const el = document.getElementById(currentAct.id);
+    noteHeading.textContent = currentAct.name;
+    noteBody.textContent = el ? (el.dataset.actNote || '') : '';
+    navActs.forEach(btn => btn.classList.toggle('active', btn.dataset.target === currentAct.id));
+
+    const act2 = document.getElementById('act-2');
+    if (act2 && act2.getBoundingClientRect().top < vh * 1.35) { ensureCaseLoaded(curCase); fitLiveFrames(); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  setTimeout(onScroll, 120);
+
+  /* 灯箱 */
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  function openZoom(src) { lightboxImg.src = src; lightbox.classList.add('open'); }
+  lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+  /* ==================== 2. 第一幕：PPT 与真机联动 ==================== */
+  const pptThumbs = Array.from(document.querySelectorAll('#pptThumbs .ppt-t'));
+  const pptHeroImg = document.getElementById('pptHeroImg');
+  const pptLabel = document.getElementById('pptLabel');
+  const pptIdxEl = document.getElementById('pptIdx');
+  const wxPptImg = document.getElementById('wxPptImg');
+  const wxPageNum = document.getElementById('wxPageNum');
+  let pptCur = 0;
+
+  function setPpt(i) {
+    pptCur = (i + pptThumbs.length) % pptThumbs.length;
+    pptThumbs.forEach((b, k) => b.classList.toggle('active', k === pptCur));
+    const btn = pptThumbs[pptCur];
+    pptHeroImg.src = btn.dataset.src;
+    wxPptImg.src = btn.dataset.src;
+    pptLabel.textContent = btn.dataset.label;
+    pptIdxEl.textContent = `0${pptCur + 1} / 0${pptThumbs.length} · 点击画面放大`;
+    wxPageNum.textContent = `${pptCur + 1} / ${pptThumbs.length}`;
+  }
+  pptThumbs.forEach((btn, i) => btn.addEventListener('click', () => setPpt(i)));
+  document.getElementById('pptHeroBox').addEventListener('click', () => openZoom(pptHeroImg.src));
+  document.getElementById('wxPrev').addEventListener('click', () => setPpt(pptCur - 1));
+  document.getElementById('wxNext').addEventListener('click', () => setPpt(pptCur + 1));
+
+  const iphoneDisplay = document.getElementById('iphoneDisplay');
+  const wxTitle = document.getElementById('wxTitle');
+  const phoneRealFrame = document.getElementById('phoneRealFrame');
+  const phoneVerdict = document.getElementById('phoneVerdict');
+  const phoneTag = document.getElementById('phoneTag');
+  let phoneFrameLoaded = false;
+
+  document.querySelectorAll('#phoneModeSeg .sg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isPpt = btn.dataset.pm === 'ppt';
+      iphoneDisplay.classList.toggle('is-ppt-view', isPpt);
+      wxTitle.textContent = isPpt ? '2026项目提案_终版.pptx' : '国寿新媒体矩阵全景复盘';
+      phoneVerdict.innerHTML = isPpt
+        ? '<strong>海报缩成邮票，字小到看不清</strong><span>点左图同步看手机实况</span>'
+        : '<strong>一页滑到底，数据与内容清晰直达</strong><span>国寿矩阵全景复盘真机运行中</span>';
+      phoneTag.textContent = isPpt ? '切真网页' : '真机运行中';
+      phoneTag.className = isPpt ? 'tag-bad' : 'tag-good';
+      if (!isPpt && !phoneFrameLoaded) {
+        phoneRealFrame.src = phoneRealFrame.dataset.src;
+        phoneFrameLoaded = true;
+      }
+    });
+  });
+
+  /* ==================== 3. 第二幕 2.1：真实网页沙盒 ==================== */
+  const caseMeta = {
+    ab: {
+      url: 'sites.dev.madfireai.com/ab-proposal-2027',
+      href: 'works/ab-proposal.html',
+      title: '能跳讲的提案页',
+      sub: '外页极简，细节全藏进点击里',
+      bullets: [
+        ['融入外资品牌调性', '白底冷静金融蓝，彻底告别模板感'],
+        ['把选择权还给甲方', '分镜与旁白藏进入口，不强迫阅读'],
+        ['现场跳讲零卡顿', '领导想看哪一镜，点序号直达']
+      ],
+      tip: '点窗口内「2. 季度视频展望」→「查看分镜」体验真实跳讲'
+    },
+    annual: {
+      url: 'sites.dev.madfireai.com/chinalife-matrix-2026',
+      href: 'https://sites.dev.madfireai.com/408b07b3-f969-4cc1-a80e-d28990a2276e/',
+      title: '零压力的全景复盘页',
+      sub: '黑金航海格局，五大平台一滑看透',
+      bullets: [
+        ['宏大叙事有气场', '深蓝暗金远洋主题，立住大企格局'],
+        ['核心战绩动态跃升', '224.57 万粉与 1.61 亿曝光一眼直击'],
+        ['四章锚点随时跳读', '行业位置到明年规划，微信竖屏同样清爽']
+      ],
+      tip: '鼠标移到左侧窗口滚轮下翻，体验完整数字跃升与舰队分工'
+    },
+    cinema: {
+      url: 'works/guoshou-cinema.html · 真实原案',
+      href: 'works/guoshou-cinema.html',
+      title: '3D 画廊接单页',
+      sub: '暗场流媒体影院，让短视频自己说话',
+      bullets: [
+        ['贴合短视频娱乐属性', '黑红影院剧场感，瞬间告别枯燥白底'],
+        ['现场宣讲强适配', '一屏一主题配合嘴讲，接单求素材两不误'],
+        ['内置真 3D 旋转画廊', '支持拖拽旋转、滚轮切视角、点击看大图']
+      ],
+      tip: '点窗口顶部「长线栏目」→「进入栏目画廊」拉出真 3D 画廊'
+    }
+  };
+  let curCase = 'ab';
+  const loadedCases = {};
+  const lbViewport = document.getElementById('lbViewport');
+
+  function ensureCaseLoaded(key) {
+    const fr = document.getElementById('frame-' + key);
+    if (fr && !loadedCases[key]) { fr.src = fr.dataset.src; loadedCases[key] = true; }
+  }
+  function fitLiveFrames() {
+    const w = lbViewport.clientWidth, h = lbViewport.clientHeight;
+    if (!w || !h) return;
+    const scale = w / 1440;
+    const logicalH = Math.round(h / scale);
+    document.querySelectorAll('.bw-frame').forEach(fr => {
+      fr.style.width = '1440px'; fr.style.height = logicalH + 'px';
+      fr.style.transform = `scale(${scale})`;
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitLiveFrames).observe(lbViewport);
+  window.addEventListener('resize', fitLiveFrames);
+
+  function fillCaseText(key) {
+    const m = caseMeta[key];
+    document.getElementById('lbUrl').textContent = m.url;
+    document.getElementById('lbOpenNew').href = m.href;
+    document.getElementById('s3Title').textContent = m.title;
+    document.getElementById('s3Sub').textContent = m.sub;
+    document.getElementById('s3Bullets').innerHTML = m.bullets.map(b => `<li><strong>${b[0]}</strong><span>${b[1]}</span></li>`).join('');
+    document.getElementById('s3TryTip').innerHTML = `<b>现场可试</b><span>${m.tip}</span>`;
+  }
+
+  function renderCase(key) {
+    curCase = key;
+    document.querySelectorAll('.bw-frame').forEach(fr => fr.classList.toggle('is-shown', fr.id === 'frame-' + key));
+    ensureCaseLoaded(key); fitLiveFrames();
+    fillCaseText(key);
+  }
+  document.querySelectorAll('#s3Tabs .sg-btn').forEach(tab => tab.addEventListener('click', () => renderCase(tab.dataset.case)));
+  document.getElementById('lbReload').addEventListener('click', () => { const fr = document.getElementById('frame-' + curCase); if (fr) fr.src = fr.dataset.src; });
+  fillCaseText('ab');
+
+  /* ==================== 4. 第二幕 2.2：4 座活体心法实验舱 ==================== */
+  // 01 气场定制（鼠标一划即变皮）
+  const skinCopy = {
+    finance: { k: 'AB ALLIANCEBERNSTEIN · 外资金融', t: '白底冷静金融蓝，彻底告别千篇一律的模板味。' },
+    editorial: { k: 'CHINA LIFE · 政企年度刊物', t: '黑白红极简刊物风，庄重克制、管理层翻看有秩序。' },
+    cinema: { k: 'DOUYIN CHANNEL · 流媒体暗场影院', t: '黑红剧场氛围，让短视频封面成为绝对视觉主角。' }
+  };
+  const podBrandPreview = document.getElementById('podBrandPreview');
+  const pbpK = document.getElementById('pbpK');
+  const pbpT = document.getElementById('pbpT');
+  document.querySelectorAll('#podSwatches .sw-dot').forEach(dot => {
+    const activate = () => {
+      document.querySelectorAll('#podSwatches .sw-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      const sk = dot.dataset.skin;
+      podBrandPreview.dataset.skin = sk;
+      pbpK.textContent = skinCopy[sk].k;
+      pbpT.textContent = skinCopy[sk].t;
+    };
+    dot.addEventListener('mouseenter', activate);
+    dot.addEventListener('click', activate);
+  });
+
+  // 02 场景分流
+  const podSceneView = document.getElementById('podSceneView');
+  document.querySelectorAll('#podSceneSeg .sg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.sc === 'talk') {
+        podSceneView.innerHTML = `<div style="font-size:20px;font-weight:800;text-align:center;letter-spacing:-0.02em;animation:fadeSoft .3s var(--ease);">大字留白 · 听我说</div>`;
+      } else {
+        podSceneView.innerHTML = `
+          <div style="animation:fadeSoft .3s var(--ease);">
+            <div class="scene-mini-nav"><span>01 结论</span><span>02 数据</span><span>03 计划</span></div>
+            <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;">顶部锚点随时回跳，自读零门槛，绝不让人猜下一步点哪。</div>
+          </div>`;
+      }
+    });
+  });
+
+  // 03 表达克制（一键减负）
+  const trimBtn = document.getElementById('trimBtn');
+  const trimStage = document.getElementById('trimStage');
+  trimBtn.addEventListener('click', () => {
+    const on = trimStage.classList.toggle('is-trimmed');
+    trimBtn.classList.toggle('trimmed', on);
+    trimBtn.textContent = on ? '← 看回 AI 废话墙' : '一键减负 →';
+  });
+
+  // 04 留出可选择性（X光展开）
+  const optStage = document.getElementById('optStage');
+  const optToggle = document.getElementById('optToggle');
+  optToggle.addEventListener('click', () => {
+    const open = optStage.classList.toggle('is-open');
+    optToggle.textContent = open ? '收起细节 −' : '按需展开细节 +';
+  });
+
+  /* ==================== 5. 第二幕 2.3：活体 3D 环形旋转画廊 ==================== */
+  const posters = [
+    { title: '一个房价成了段子的城市', url: 'https://v122.dev.madfireai.com/uploads/158/c3c244c0-6fca-420d-ab42-cb4e43394588.jpg' },
+    { title: '那咋了 so what', url: 'https://v122.dev.madfireai.com/uploads/158/1f27ffe4-be44-4224-b1a0-b5567be08776.jpg' },
+    { title: '那束光', url: 'https://v122.dev.madfireai.com/uploads/158/929d6a93-b846-4d6b-9818-6e8bfa83ad73.jpg' },
+    { title: '走不出的村庄', url: 'https://v122.dev.madfireai.com/uploads/158/a615a620-9767-4a17-9ccd-0d5688afb831.jpg' },
+    { title: '上海很贵，但我不想回去', url: 'https://v122.dev.madfireai.com/uploads/158/11c3f270-a20f-4cfe-83c7-75e9e46552a6.jpg' },
+    { title: '心故土，新希望', url: 'https://v122.dev.madfireai.com/uploads/158/9d0b1e80-9017-41d5-8876-592e82144466.jpg' }
+  ];
+  const evoVisual = document.getElementById('evoVisual');
+  const evoK = document.getElementById('evoK');
+  const evoTitle = document.getElementById('evoTitle');
+  const evoDesc = document.getElementById('evoDesc');
+  let ringAngle = 0, ringAuto = true, ringTimer = null;
+  function stopRing() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+
+  function renderEvo(mode) {
+    stopRing();
+    evoVisual.classList.toggle('is-3d', mode === 'ring3d');
+    if (mode === 'list') {
+      evoVisual.innerHTML = `<div class="mock-list">${posters.slice(0, 4).map((p, i) => `<div class="mock-list-row"><span>0${i + 1}. 《${p.title}》</span><span>小城故事</span></div>`).join('')}</div>`;
+      evoK.textContent = 'STAGE 01 · 干瘪列表'; evoTitle.textContent = '光列标题，像交工单';
+      evoDesc.textContent = '短视频最讲画面感染力。只放一串文字名称，观众看完脑子里留不下任何记忆点。';
+    } else if (mode === 'grid') {
+      evoVisual.innerHTML = `<div class="mock-grid">${posters.slice(0, 3).map(p => `<div class="mock-cell"><img src="${p.url}" alt="${p.title}" /></div>`).join('')}<div class="mock-cell empty">量不够多<br/>硬铺露怯…</div></div>`;
+      evoK.textContent = 'STAGE 02 · 硬铺封面'; evoTitle.textContent = '硬铺网格，既没重点又压迫';
+      evoDesc.textContent = '平铺适合堆海量素材，但精品栏目没那么多量；硬铺既死板，又有视觉压迫感。';
+    } else {
+      const step = 360 / posters.length;
+      const radius = window.innerWidth <= 960 ? 155 : 225;
+      evoVisual.innerHTML = `
+        <div class="ring-scene" id="ringScene">
+          <div class="ring-rotor" id="ringRotor">
+            ${posters.map((p, i) => `
+              <div class="ring-card" data-url="${p.url}" style="transform:rotateY(${i * step}deg) translateZ(${radius}px);">
+                <img src="${p.url}" alt="${p.title}" /><div class="ring-cap">${p.title}</div>
+              </div>`).join('')}
+          </div>
+          <div class="ring-hud">
+            <button id="ringPrev">←</button><button id="ringToggle">暂停</button><button id="ringNext">→</button><span>可拖拽旋转</span>
+          </div>
+        </div>`;
+      evoK.textContent = 'STAGE 03 · 活体 3D 画廊（可拖拽）'; evoTitle.textContent = '去组件站搬来 3D 旋转画廊';
+      evoDesc.textContent = '按住左侧海报左右拖拽试试——用对交互形式，几张精品海报就能撑起整场惊艳感。';
+
+      const rotor = document.getElementById('ringRotor'), scene = document.getElementById('ringScene');
+      const upd = () => { rotor.style.transform = `rotateY(${ringAngle}deg)`; };
+      upd(); ringAuto = true;
+      ringTimer = setInterval(() => { if (ringAuto) { ringAngle -= 0.42; upd(); } }, 30);
+
+      let drag = false, sx = 0, sa = 0, mv = 0;
+      const dn = x => { drag = true; sx = x; sa = ringAngle; mv = 0; ringAuto = false; };
+      const mo = x => { if (!drag) return; const dx = x - sx; mv = Math.max(mv, Math.abs(dx)); ringAngle = sa + dx * 0.45; upd(); };
+      const up = () => { drag = false; };
+      scene.addEventListener('mousedown', e => dn(e.clientX));
+      window.addEventListener('mousemove', e => mo(e.clientX));
+      window.addEventListener('mouseup', up);
+      scene.addEventListener('touchstart', e => dn(e.touches[0].clientX), { passive: true });
+      scene.addEventListener('touchmove', e => mo(e.touches[0].clientX), { passive: true });
+      scene.addEventListener('touchend', up);
+      scene.querySelectorAll('.ring-card').forEach(c => c.addEventListener('click', () => { if (mv < 6) openZoom(c.dataset.url); }));
+      document.getElementById('ringPrev').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; ringAngle += step; upd(); });
+      document.getElementById('ringNext').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; ringAngle -= step; upd(); });
+      document.getElementById('ringToggle').addEventListener('click', e => { e.stopPropagation(); ringAuto = !ringAuto; e.target.textContent = ringAuto ? '暂停' : '旋转'; });
+    }
+  }
+  document.querySelectorAll('#evoTabs .sg-btn').forEach(btn => btn.addEventListener('click', () => renderEvo(btn.dataset.emode)));
+  renderEvo('ring3d');
+
+  /* ==================== 6. 第二幕 2.4：SVG 流光信号总线拆产线 + 刮刀去 AI 味 ==================== */
+  const s5Pipe = document.getElementById('s5PipeView');
+  const s5Deai = document.getElementById('s5DeaiView');
+  document.querySelectorAll('#s5Switcher .sg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isPipe = btn.dataset.s5 === 'pipe';
+      s5Pipe.style.display = isPipe ? 'block' : 'none';
+      s5Deai.style.display = isPipe ? 'none' : 'block';
+    });
+  });
+
+  const busPaths = [
+    'M 0 54 C 46 54, 46 150, 92 150',
+    'M 0 150 C 46 150, 46 150, 92 150',
+    'M 0 246 C 46 246, 46 150, 92 150'
+  ];
+  const busData = [
+    { idx: '01', name: '策展编辑部 · 逻辑与露字', sub: '只聊汇报顺序与精简文字，绝不碰代码', tag: 'WINDOW 01', title: '先磨干净故事骨架与逐页文字', desc: '把整份汇报的逻辑顺序、每屏大标题和删减后的短句全部在这里定稿，把“改文案”彻底隔离在写网页之前。', doTxt: '定章节顺序、砍废话、定哪些进折叠', dontTxt: '严禁在这里边改字边出整页代码', out: '一份零废话的逐页文字底稿' },
+    { idx: '02', name: '美术组件间 · 视觉与借组件', sub: '单独测试画廊、图表、配色，淘汰丑稿', tag: 'WINDOW 02', title: '把高光交互拆出来单独打磨', desc: '需要 3D 旋转画廊、对比滑杆或品牌换皮时，另开干净窗口反复试错，不把几十轮废弃代码塞进主工程。', doTxt: '喂外部组件源码、调甲方品牌色', dontTxt: '绝不在主网页里试十种特效聊烂上下文', out: '验证通过的视觉规范 + 单组件' },
+    { idx: '03', name: '总装交付线 · 合体精修兜底', sub: '干净上下文一次总装，只做微调与交付', tag: 'WINDOW 03', title: '合体组装，逐块精修并双兜底', desc: '把窗口 01 文字底稿 + 窗口 02 验证过的组件一次喂给全新窗口组装，上下文极度清爽，改 20 轮都不失忆。', doTxt: '微调像素间距、测手机端、转 Word', dontTxt: '不在这一步推倒重写故事线或换大架构', out: '90 分直交链接 + 标准公文 Word' }
+  ];
+  let activeBus = 0;
+  const busTracks = document.getElementById('busTracks');
+  const busInspector = document.getElementById('busInspector');
+  const wireLit = document.getElementById('wireLit');
+  const wirePulse = document.getElementById('wirePulse');
+
+  function renderBus() {
+    busTracks.innerHTML = busData.map((b, i) => `
+      <button class="track-node ${i === activeBus ? 'active' : ''}" data-bi="${i}">
+        <span class="tn-idx">${b.idx}</span>
+        <div class="tn-main"><strong>${b.name}</strong><span>${b.sub}</span></div>
+        <span class="tn-pill">${b.tag}</span>
+      </button>`).join('');
+
+    const cur = busData[activeBus];
+    wireLit.setAttribute('d', busPaths[activeBus]);
+    wirePulse.setAttribute('path', busPaths[activeBus]);
+
+    busInspector.innerHTML = `
+      <div class="bi-head"><span>ACTIVE LANE · ${cur.tag}</span><span>上下文隔离 · 防失忆</span></div>
+      <div class="bi-body">
+        <h4 class="bi-title">${cur.title}</h4>
+        <p class="bi-desc">${cur.desc}</p>
+        <div class="bi-rules">
+          <div class="bi-box do"><b>DO · 本窗只做</b><span>${cur.doTxt}</span></div>
+          <div class="bi-box dont"><b>DON'T · 本窗严禁</b><span>${cur.dontTxt}</span></div>
+        </div>
+      </div>
+      <div class="bi-foot"><span>流向下一环交接物</span><strong>${cur.out} →</strong></div>`;
+
+    busTracks.querySelectorAll('.track-node').forEach(btn => {
+      btn.addEventListener('click', () => { activeBus = Number(btn.dataset.bi); renderBus(); });
+    });
+  }
+  renderBus();
+
+  const splitBox = document.getElementById('splitBox');
+  const uglyLayer = document.getElementById('uglyLayer');
+  const splitHandle = document.getElementById('splitHandle');
+  let splitDrag = false;
+  function setSplit(pct) { const p = Math.max(0, Math.min(100, pct)); uglyLayer.style.clipPath = `inset(0 ${100 - p}% 0 0)`; splitHandle.style.left = p + '%'; }
+  function updSplit(x) { const r = splitBox.getBoundingClientRect(); setSplit(((x - r.left) / r.width) * 100); }
+  splitBox.addEventListener('pointerdown', e => { splitDrag = true; splitBox.setPointerCapture(e.pointerId); updSplit(e.clientX); });
+  splitBox.addEventListener('pointermove', e => { if (splitDrag) updSplit(e.clientX); });
+  splitBox.addEventListener('pointerup', () => { splitDrag = false; });
+  document.querySelectorAll('.split-presets button').forEach(b => b.addEventListener('click', () => setSplit(Number(b.dataset.pct))));
+  setSplit(50);
+})();
+</script>
+</body>
+</html>
