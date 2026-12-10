@@ -480,7 +480,7 @@
 
   .ios-bar {
     height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
-    font-size: 10.5px; font-weight: 700; color: #111; background: #FFF;
+    font-size: 10.5px; font-weight: 700; color: #E8ECF4; background: #090C12;
     position: relative; flex-shrink: 0; z-index: 6; transition: background 0.25s, color 0.25s;
   }
   .iphone-display.is-ppt-view .ios-bar { background: #141417; color: #F2F2F2; }
@@ -497,19 +497,19 @@
 
   .wx-bar {
     height: 30px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(0,0,0,0.07); font-size: 10.5px; font-weight: 600;
-    color: #111; background: #FFF; flex-shrink: 0; transition: background 0.25s, color 0.25s;
+    border-bottom: 1px solid rgba(229,189,71,0.16); font-size: 10.5px; font-weight: 600;
+    color: #E8ECF4; background: #0B0F18; flex-shrink: 0; transition: background 0.25s, color 0.25s;
   }
   .iphone-display.is-ppt-view .wx-bar { background: #1B1B1F; color: #EFEFEF; border-bottom-color: rgba(255,255,255,0.08); }
   .wx-title { max-width: 158px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .phone-body { flex: 1; position: relative; overflow: hidden; background: #FFF; }
-  .phone-iframe-wrap { width: 100%; height: 100%; overflow: hidden; }
-  /* 238px 可视宽 / 390px 逻辑宽 = 0.61025 */
+  .phone-body { flex: 1; position: relative; overflow: hidden; background: #05070B; }
+  .phone-iframe-wrap { width: 100%; height: 100%; overflow: hidden; background: #05070B; }
+  /* 238px 可视宽 / 414px 逻辑宽(iPhone Pro Max 比例) = 0.57488 */
   .phone-real-iframe {
-    width: 390px; height: 724px; border: none;
-    transform: scale(0.6103); transform-origin: top left;
-    background: #FFF; display: block;
+    width: 414px; height: 769px; border: none;
+    transform: scale(0.5749); transform-origin: top left;
+    background: #05070B; display: block;
   }
 
   .phone-ppt-view {
@@ -536,33 +536,33 @@
   .wx-ppt-pager span { font-family: var(--mono); font-size: 9.5px; color: rgba(255,255,255,0.52); }
 
   .home-bar {
-    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
-    width: 86px; height: 4px; background: rgba(0,0,0,0.75); border-radius: 99px; z-index: 9; pointer-events: none;
+    position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 78px; height: 3px; background: rgba(255,255,255,0.28); border-radius: 99px; z-index: 9; pointer-events: none;
   }
   .iphone-display.is-ppt-view .home-bar { background: rgba(255,255,255,0.68); }
 
   /* ==================== 第二幕 2.1：真实原案沙盒（移植 3D 滚动展平动效） ==================== */
   .scroll-3d-stage {
-    perspective: 1100px;
-    perspective-origin: 50% 42%;
+    perspective: 820px;
+    perspective-origin: 50% 46%;
+    padding-top: 8px;
   }
   .scroll-3d-head {
     will-change: transform;
-    transition: transform 0.08s linear;
   }
   .scroll-3d-card {
-    transform-origin: 50% 18%;
+    transform-origin: 50% 10%;
     will-change: transform;
     border-radius: 22px;
     padding: 8px;
-    background: linear-gradient(180deg, #272A33 0%, #16181F 100%);
-    border: 2px solid rgba(138, 146, 166, 0.34);
+    background: linear-gradient(180deg, #2C303A 0%, #16181F 100%);
+    border: 2px solid rgba(154, 162, 184, 0.38);
     box-shadow:
       0 0 #0000004d,
-      0 9px 20px #0000004a,
-      0 37px 37px #00000042,
-      0 84px 50px #00000026,
-      0 149px 60px #0000000a;
+      0 12px 24px #00000052,
+      0 42px 44px #00000048,
+      0 90px 56px #0000002c,
+      0 160px 68px #00000010;
   }
   .sandbox-grid { display: grid; grid-template-columns: 1.54fr 0.46fr; gap: 24px; align-items: stretch; }
 
@@ -959,44 +959,285 @@
   .q-card strong { display: block; font-size: 13px; color: var(--amber-hi); margin-bottom: 3px; }
   .q-card span { font-size: 12px; color: var(--ink-soft); line-height: 1.5; display: block; }
 
-  /* ==================== 第三幕：从 0 到 1 完整 7 步流程 ==================== */
-  .phase-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--amber);
-    margin-bottom: 12px;
+  /* ==================== 第三幕 3.1：金属轨道七步足迹吊牌（Lanyard Rail） ==================== */
+  .rail-stage {
+    position: relative;
+    border-radius: 20px;
+    border: 1px solid var(--line-hi);
+    background:
+      radial-gradient(64% 48% at 50% 0%, rgba(217, 155, 82, 0.10), transparent 68%),
+      linear-gradient(180deg, rgba(18, 20, 27, 0.96) 0%, rgba(10, 11, 16, 0.98) 100%);
+    padding: 24px 26px 26px;
+    overflow: hidden;
+  }
+
+  .rail-topbar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    gap: 14px;
     flex-wrap: wrap;
+    margin-bottom: 24px;
   }
-  .phase-label span { color: var(--ink-soft); font-family: var(--sans); letter-spacing: 0; font-size: 12.5px; }
+  .rail-legend { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .rail-leg-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .rail-leg-item i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .rail-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rail-btn {
+    border: 1px solid var(--line-hi);
+    background: rgba(255,255,255,0.04);
+    color: var(--ink-soft);
+    font-size: 12px; font-weight: 600;
+    padding: 6px 13px; border-radius: 99px;
+    cursor: pointer; transition: all 0.22s var(--ease);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .rail-btn:hover { border-color: var(--amber); color: var(--amber-hi); background: rgba(217,155,82,0.1); }
+  .rail-btn.is-primary { background: var(--amber); border-color: var(--amber); color: #090A0D; font-weight: 700; }
+  .rail-btn.is-primary:hover { background: var(--amber-hi); border-color: var(--amber-hi); color: #090A0D; }
+  .rail-counter {
+    font-family: var(--mono); font-size: 11px; color: var(--amber-hi);
+    padding: 4px 10px; border-radius: 99px; background: rgba(217,155,82,0.1);
+    border: 1px solid rgba(217,155,82,0.28);
+  }
 
-  .protocol-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  .gate-card {
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px 18px; display: flex; flex-direction: column; gap: 10px;
-    transition: border-color 0.3s, transform 0.3s var(--ease);
+  /* 贯穿全屏的实体拉丝钛金属轨道 + 琥珀金足迹流光进度线 */
+  .rail-track-wrap { position: relative; padding: 6px 8px 0; }
+  .rail-bar {
+    position: relative;
+    height: 9px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #E8ECF4 0%, #8C94A6 38%, #3B404E 72%, #6D7486 100%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    z-index: 3;
   }
-  .gate-card:hover { border-color: rgba(217, 155, 82, 0.5); transform: translateY(-3px); }
-  .gate-num { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.12em; display: flex; justify-content: space-between; }
-  .gate-card h3 { font-size: 18px; font-weight: 800; line-height: 1.25; }
-  .gate-lines { display: flex; flex-direction: column; gap: 6px; }
-  .gate-lines p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
-  .gate-lock { margin-top: auto; padding-top: 11px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--amber-hi); }
+  .rail-bar::before, .rail-bar::after {
+    content: "";
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 11px; height: 22px; border-radius: 4px;
+    background: linear-gradient(180deg, #F0F3FA, #747B8C 55%, #373C49);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65);
+  }
+  .rail-bar::before { left: -6px; }
+  .rail-bar::after { right: -6px; }
 
-  .safety-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-  .safety-card {
-    border-radius: 14px; padding: 22px 24px;
-    background: linear-gradient(135deg, rgba(217, 155, 82, 0.11), rgba(18, 20, 26, 0.9));
-    border: 1px solid rgba(217, 155, 82, 0.34);
-    display: flex; align-items: flex-start; gap: 18px;
+  .rail-progress {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 7.14%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(217,155,82,0.55), var(--amber), #FFE2A8);
+    box-shadow: 0 0 16px rgba(217, 155, 82, 0.85);
+    transition: width 0.55s var(--ease);
   }
-  .safety-icon { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--amber-hi); line-height: 1; padding-top: 2px; flex-shrink: 0; }
-  .safety-card h4 { font-size: 17px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
-  .safety-card .s-lines { display: flex; flex-direction: column; gap: 4px; }
-  .safety-card .s-lines p { font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+  .rail-progress::after {
+    content: "";
+    position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #FFF3D1;
+    box-shadow: 0 0 12px #FFE2A8, 0 0 24px rgba(217,155,82,0.9);
+  }
+
+  /* 7 块实体挂绳吊牌 */
+  .rail-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 4px 8px;
+    margin-top: -3px;
+    position: relative;
+    z-index: 4;
+  }
+
+  .lanyard-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0%;
+    cursor: pointer;
+    perspective: 900px;
+    user-select: none;
+    transition: opacity 0.35s var(--ease);
+  }
+  .lanyard-slot.is-sway { animation: lanyardPendulum 0.9s var(--ease); }
+  @keyframes lanyardPendulum {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(-4.2deg); }
+    48% { transform: rotate(3deg); }
+    74% { transform: rotate(-1.3deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .lanyard-slot:hover { transform: rotate(-1.6deg); transition: transform 0.25s var(--ease); }
+  .lanyard-slot.is-active:hover { transform: none; }
+
+  /* 挂绳织带 + 金属夹扣 */
+  .lanyard-strap {
+    width: 11px; height: 34px;
+    border-radius: 0 0 3px 3px;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #B87B34, #D99B52);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 3px 8px rgba(0,0,0,0.45);
+    position: relative;
+    transition: height 0.35s var(--ease), filter 0.3s;
+  }
+  .lanyard-slot[data-phase="2"] .lanyard-strap {
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #2D9A72, #53D0A0);
+  }
+  .lanyard-slot:not(.is-visited):not(.is-active) .lanyard-strap { filter: saturate(0.45) brightness(0.7); }
+  .lanyard-slot.is-active .lanyard-strap { height: 42px; filter: brightness(1.12); }
+
+  .lanyard-clip {
+    width: 16px; height: 14px;
+    margin-top: -2px; margin-bottom: -5px; z-index: 2;
+    border-radius: 5px 5px 3px 3px;
+    background: linear-gradient(180deg, #EAEEF7 0%, #8D95A8 55%, #484E5E 100%);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  .lanyard-clip::after {
+    content: ""; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
+    width: 6px; height: 4px; border-radius: 2px; background: #1B1E26;
+  }
+
+  /* 3D 翻牌体 */
+  .badge-3d {
+    position: relative;
+    width: 100%;
+    height: 222px;
+    transform-style: preserve-3d;
+    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s var(--ease);
+  }
+  .lanyard-slot.is-active .badge-3d { transform: rotateY(180deg) translateY(4px); }
+
+  .badge-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 16px 32px rgba(0,0,0,0.55);
+  }
+
+  /* 正面：工牌外观 */
+  .badge-front {
+    background: linear-gradient(180deg, #171922 0%, #0E1016 100%);
+    padding: 0 0 12px;
+  }
+  .lanyard-slot.is-visited .badge-front {
+    border-color: rgba(217, 155, 82, 0.48);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(217,155,82,0.12);
+  }
+  .lanyard-slot[data-phase="2"].is-visited .badge-front {
+    border-color: rgba(83, 208, 160, 0.5);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(83,208,160,0.12);
+  }
+
+  .badge-head {
+    padding: 13px 11px 10px;
+    background: linear-gradient(135deg, rgba(217,155,82,0.28) 0%, rgba(168,108,42,0.12) 100%);
+    border-bottom: 1px solid rgba(217,155,82,0.22);
+    position: relative;
+  }
+  .lanyard-slot[data-phase="2"] .badge-head {
+    background: linear-gradient(135deg, rgba(83,208,160,0.26) 0%, rgba(36,128,92,0.12) 100%);
+    border-bottom-color: rgba(83,208,160,0.24);
+  }
+  .badge-slot-hole {
+    width: 24px; height: 4px; border-radius: 99px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.14);
+    margin: 0 auto 8px;
+  }
+  .badge-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  .badge-num { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--amber-hi); line-height: 1; }
+  .lanyard-slot[data-phase="2"] .badge-num { color: #7BEBA2; }
+  .badge-tag { font-size: 10px; color: rgba(255,255,255,0.72); font-weight: 600; }
+
+  .badge-body {
+    flex: 1; padding: 12px 11px 8px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .badge-title { font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.3; margin-bottom: 5px; }
+  .badge-mini { font-size: 11px; color: var(--ink-muted); line-height: 1.48; }
+  .badge-foot {
+    margin-top: auto; padding: 0 11px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .badge-status {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em;
+    color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center;
+  }
+  .lanyard-slot.is-visited .badge-status { color: var(--amber-hi); }
+  .lanyard-slot[data-phase="2"].is-visited .badge-status { color: #7BEBA2; }
+  .badge-barcode {
+    height: 12px; border-radius: 2px; opacity: 0.32;
+    background: repeating-linear-gradient(90deg,
+      #FFF 0 2px, transparent 2px 4px,
+      #FFF 4px 5px, transparent 5px 8px,
+      #FFF 8px 11px, transparent 11px 13px,
+      #FFF 13px 14px, transparent 14px 17px);
+  }
+
+  /* 背面：翻转揭晓的铁律与产出 */
+  .badge-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #1E1A14 0%, #101118 100%);
+    border-color: rgba(217, 155, 82, 0.72);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.68), 0 0 28px rgba(217,155,82,0.22);
+    padding: 13px 11px 11px;
+    justify-content: space-between;
+  }
+  .lanyard-slot[data-phase="2"] .badge-back {
+    background: linear-gradient(160deg, #11211B 0%, #0E1218 100%);
+    border-color: rgba(83, 208, 160, 0.72);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.68), 0 0 28px rgba(83,208,160,0.2);
+  }
+  .bb-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 9.5px; color: var(--amber-hi); letter-spacing: 0.08em; }
+  .lanyard-slot[data-phase="2"] .bb-top { color: #7BEBA2; }
+  .bb-title { font-size: 13.5px; font-weight: 800; color: #FFF; margin-top: 6px; line-height: 1.3; }
+  .bb-rules { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .bb-rules p { font-size: 11px; color: var(--ink-soft); line-height: 1.48; }
+  .bb-out {
+    margin-top: auto; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.15);
+    font-size: 10.5px; font-weight: 700; color: var(--amber-hi);
+  }
+  .lanyard-slot[data-phase="2"] .bb-out { color: #7BEBA2; }
+
+  /* 底部联动足迹详情条（后排观众也一眼看清当前步） */
+  .rail-readout {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 13px;
+    border: 1px solid rgba(217, 155, 82, 0.28);
+    background: rgba(255,255,255,0.025);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    animation: fadeSoft 0.28s var(--ease);
+  }
+  .rail-readout.is-p2 { border-color: rgba(83, 208, 160, 0.34); }
+  .rr-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
+  .rr-num {
+    font-family: var(--mono); font-size: 28px; font-weight: 800; line-height: 1;
+    color: var(--amber-hi); flex-shrink: 0;
+  }
+  .rail-readout.is-p2 .rr-num { color: #7BEBA2; }
+  .rr-text h4 { font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 3px; }
+  .rr-text p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+  .rr-out {
+    padding: 8px 14px; border-radius: 9px;
+    background: rgba(217,155,82,0.1); border: 1px solid rgba(217,155,82,0.32);
+    font-size: 12.5px; color: var(--amber-hi); font-weight: 700; white-space: nowrap;
+  }
+  .rail-readout.is-p2 .rr-out { background: rgba(83,208,160,0.1); border-color: rgba(83,208,160,0.34); color: #7BEBA2; }
 
   .epilogue {
     margin-top: 84px; padding: 64px 0 36px; border-top: 1px solid var(--line);
@@ -1042,11 +1283,18 @@
     .act-section { padding: 72px 18px 64px; }
     .sub-module { margin-top: 56px; padding-top: 44px; }
 
-    .act1-grid, .sandbox-grid, .mindset-grid, .evo-box, .bus-shell, .safety-row, .swiss-demo {
+    .act1-grid, .sandbox-grid, .mindset-grid, .evo-box, .bus-shell, .swiss-demo {
       grid-template-columns: 1fr; gap: 20px;
     }
     .bus-svg-bridge { display: none; }
-    .five-strip, .protocol-grid, .bi-rules, .swiss-kpis, .quotes-row { grid-template-columns: 1fr; }
+    .five-strip, .bi-rules, .swiss-kpis, .quotes-row { grid-template-columns: 1fr; }
+    .rail-stage { padding: 18px 14px 20px; }
+    .rail-grid {
+      grid-template-columns: repeat(7, 156px);
+      overflow-x: auto; padding-bottom: 12px;
+      scroll-snap-type: x mandatory;
+    }
+    .lanyard-slot { scroll-snap-align: center; }
     .evo-box { height: auto; }
     .evo-stage { min-height: 270px; }
     .evo-aside { border-left: none; border-top: 1px solid var(--line); }
@@ -1423,93 +1671,37 @@
       <h2 class="act-title">道理都懂，怎么让 AI 听话<span>不翻车</span>？</h2>
     </div>
 
-    <!-- 3.1 标准七步走 -->
+    <!-- 3.1 标准七步走：金属轨道实体吊牌 + 足迹一步步推进 -->
     <div class="fx d1">
-      <div class="sub-head" style="margin-bottom:20px;">
+      <div class="sub-head" style="margin-bottom:18px;">
         <div>
-          <div class="sub-k">3.1 / STEP-BY-STEP WORKFLOW</div>
+          <div class="sub-k">3.1 / STEP-BY-STEP LANYARD RAIL</div>
           <h3 class="sub-h">从 0 到 1：我做一个网页的标准 7 步走</h3>
         </div>
       </div>
 
-      <div class="phase-label">PHASE 01 · 制作五步 <span>从大到小逐层确认，前一步没定稿绝不往下画（改 20 轮不翻车的秘密）</span></div>
-
-      <div class="protocol-grid">
-        <div class="gate-card spot-card">
-          <div class="gate-num"><span>STEP 01</span><span>先定神</span></div>
-          <h3>定整体逻辑</h3>
-          <div class="gate-lines">
-            <p>先理清汇报顺序与故事线</p>
-            <p>逻辑没拍板，绝不出网页</p>
+      <div class="rail-stage spot-card" id="railStage">
+        <div class="rail-topbar">
+          <div class="rail-legend">
+            <span class="rail-leg-item"><i style="background:#D99B52;"></i>制作五步（01–05 · 逐层锁死）</span>
+            <span class="rail-leg-item"><i style="background:#53D0A0;"></i>交付两步（06–07 · 保命兜底）</span>
           </div>
-          <div class="gate-lock">产出 · 干净大纲</div>
-        </div>
-
-        <div class="gate-card spot-card">
-          <div class="gate-num"><span>STEP 02</span><span>定形态</span></div>
-          <h3>定展现架构</h3>
-          <div class="gate-lines">
-            <p>定好滑到底、切屏还是跳转</p>
-            <p>定好哪些藏进弹窗与折叠</p>
-          </div>
-          <div class="gate-lock">产出 · 分层结构</div>
-        </div>
-
-        <div class="gate-card spot-card">
-          <div class="gate-num"><span>STEP 03</span><span>做减法</span></div>
-          <h3>定每页露字</h3>
-          <div class="gate-lines">
-            <p>文字没删精简，绝不画网页</p>
-            <p>一图能懂不加字，省 80% 返工</p>
-          </div>
-          <div class="gate-lock">产出 · 精简露字</div>
-        </div>
-
-        <div class="gate-card spot-card">
-          <div class="gate-num"><span>STEP 04</span><span>把审美</span></div>
-          <h3>定视觉风格</h3>
-          <div class="gate-lines">
-            <p>网页出炉先看整体品牌气场</p>
-            <p>大方向稳了，再去抠小细节</p>
-          </div>
-          <div class="gate-lock">产出 · 高定初稿</div>
-        </div>
-
-        <div class="gate-card spot-card">
-          <div class="gate-num"><span>STEP 05</span><span>克制加</span></div>
-          <h3>调交互动效</h3>
-          <div class="gate-lines">
-            <p>动画永远排在最后一步</p>
-            <p>按场景克制加，绝不花哨炫技</p>
-          </div>
-          <div class="gate-lock">产出 · 丝滑成稿</div>
-        </div>
-      </div>
-
-      <div class="phase-label" style="margin-top:34px;">PHASE 02 · 交付两步 <span>服务大客户与国企最真实的保命兜底</span></div>
-
-      <div class="safety-row">
-        <div class="safety-card spot-card">
-          <div class="safety-icon">06</div>
-          <div>
-            <h4>多机型真机测手机</h4>
-            <div class="s-lines">
-              <p>客户九成在微信里拿手机点开</p>
-              <p>交活前真机滑一遍：字不挤、图不裁、交互顺手</p>
-            </div>
+          <div class="rail-controls">
+            <span class="rail-counter" id="railCounter">STEP 01 / 07</span>
+            <button class="rail-btn" id="railPrev">← 上一步</button>
+            <button class="rail-btn is-primary" id="railPlay">▶ 一步步走一遍</button>
+            <button class="rail-btn" id="railNext">下一步 →</button>
           </div>
         </div>
 
-        <div class="safety-card spot-card">
-          <div class="safety-icon">07</div>
-          <div>
-            <h4>一键转标准公文 Word</h4>
-            <div class="s-lines">
-              <p>网页用来提案破局、建立专属感</p>
-              <p>Word 方便甲方改字、存档、向上层汇报兜底</p>
-            </div>
+        <div class="rail-track-wrap">
+          <div class="rail-bar">
+            <div class="rail-progress" id="railProgress"></div>
           </div>
+          <div class="rail-grid" id="railGrid"></div>
         </div>
+
+        <div class="rail-readout" id="railReadout"></div>
       </div>
     </div>
 
@@ -2057,7 +2249,7 @@
   document.querySelectorAll('#evoTabs .sg-btn').forEach(btn => btn.addEventListener('click', () => renderEvo(btn.dataset.emode)));
   renderEvo('ring3d');
 
-  /* ==================== 5.5 外部移植：ContainerScroll 3D 透视滚动展平动效 ==================== */
+  /* ==================== 5.5 外部移植：ContainerScroll 3D 透视滚动展平动效（大幅度视觉版） ==================== */
   (function initContainerScroll3D() {
     const stage = document.getElementById('sandboxScrollStage');
     const head = document.getElementById('sandboxScrollHead');
@@ -2071,10 +2263,10 @@
       const rect = stage.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const isMob = window.innerWidth <= 768;
-      // 滚入视口底部(0) → 到达视口偏上舒适区(1) 时顺滑展平
-      const raw = (vh - rect.top) / (vh * 0.86);
+      // 进入视口底部(vh*0.98) → 到达视口顶部舒适观看位(vh*0.14) 全程大幅度从 38° 俯角立起展平
+      const raw = (vh * 0.98 - rect.top) / (vh * 0.84);
       const p = Math.max(0, Math.min(1, raw));
-      const ease = 1 - Math.pow(1 - p, 1.55);
+      const ease = Math.pow(p, 1.08);
 
       if (p >= 0.992) {
         // 展平到位后清空 transform，保证内嵌真网页文字与点击 100% 锐利无偏移
@@ -2082,11 +2274,12 @@
         if (head) head.style.transform = 'none';
         return;
       }
-      const rotX = (isMob ? 12 : 24) * (1 - ease);
-      const sc = isMob ? (0.92 + 0.08 * ease) : (1.05 - 0.05 * ease);
-      const ty = (isMob ? 14 : 32) * (1 - ease);
-      card.style.transform = `rotateX(${rotX.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      if (head) head.style.transform = `translateY(${ty.toFixed(1)}px)`;
+      const rotX = (isMob ? 18 : 30) * (1 - ease);
+      const sc = isMob ? (0.91 + 0.09 * ease) : (0.90 + 0.10 * ease);
+      const cardY = (isMob ? 24 : 46) * (1 - ease);
+      const headY = (isMob ? -10 : -24) * ease;
+      card.style.transform = `perspective(950px) translateY(${cardY.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (head) head.style.transform = `translateY(${headY.toFixed(1)}px)`;
     }
 
     function schedule3D() {
@@ -2095,6 +2288,135 @@
     window.addEventListener('scroll', schedule3D, { passive: true });
     window.addEventListener('resize', schedule3D);
     update3D();
+  })();
+
+  /* ==================== 5.8 第三幕 3.1：金属轨道七步足迹吊牌（Lanyard Rail） ==================== */
+  (function initLanyardRail() {
+    const railSteps = [
+      { num: '01', phase: 1, tag: '先定神', title: '定整体逻辑', mini: '先理清故事线与汇报顺序', r1: '先理清汇报顺序与故事线', r2: '逻辑没拍板，绝不出网页', out: '产出 · 干净大纲' },
+      { num: '02', phase: 1, tag: '定形态', title: '定展现架构', mini: '滑到底、切屏还是藏弹窗', r1: '定好滑到底、切屏还是跳转', r2: '定好哪些藏进弹窗与折叠', out: '产出 · 分层结构' },
+      { num: '03', phase: 1, tag: '做减法', title: '定每页露字', mini: '文字没删精简绝不画网页', r1: '文字没删精简，绝不画网页', r2: '一图能懂不加字，省 80% 返工', out: '产出 · 精简露字' },
+      { num: '04', phase: 1, tag: '把审美', title: '定视觉风格', mini: '先立甲方品牌气场再抠细节', r1: '网页出炉先看整体品牌气场', r2: '大方向稳了，再去抠小细节', out: '产出 · 高定初稿' },
+      { num: '05', phase: 1, tag: '克制加', title: '调交互动效', mini: '动画永远排在最后按需克制', r1: '动画永远排在最后一步', r2: '按场景克制加，绝不花哨炫技', out: '产出 · 丝滑成稿' },
+      { num: '06', phase: 2, tag: '真机测', title: '真机测手机', mini: '微信打开字不挤图不裁', r1: '客户九成在微信里拿手机点开', r2: '交活前真机滑一遍：字不挤、图不裁、顺手', out: '产出 · 移动友好版' },
+      { num: '07', phase: 2, tag: '双兜底', title: '转公文 Word', mini: '网页破局，Word 存档汇报', r1: '网页用来提案破局、建立专属感', r2: 'Word 方便甲方改字、存档、向上汇报兜底', out: '产出 · 标准公文 Word' }
+    ];
+
+    const grid = document.getElementById('railGrid');
+    const prog = document.getElementById('railProgress');
+    const counter = document.getElementById('railCounter');
+    const readout = document.getElementById('railReadout');
+    const prevBtn = document.getElementById('railPrev');
+    const nextBtn = document.getElementById('railNext');
+    const playBtn = document.getElementById('railPlay');
+    if (!grid) return;
+
+    let activeIdx = 0;
+    let maxVisited = 0;
+    let walkTimer = null;
+
+    grid.innerHTML = railSteps.map((s, i) => `
+      <div class="lanyard-slot" data-ri="${i}" data-phase="${s.phase}" role="button" tabindex="0" aria-label="第${s.num}步 ${s.title}">
+        <div class="lanyard-strap"></div>
+        <div class="lanyard-clip"></div>
+        <div class="badge-3d">
+          <div class="badge-face badge-front">
+            <div class="badge-head">
+              <div class="badge-slot-hole"></div>
+              <div class="badge-head-row">
+                <span class="badge-num">${s.num}</span>
+                <span class="badge-tag">${s.tag}</span>
+              </div>
+            </div>
+            <div class="badge-body">
+              <div>
+                <div class="badge-title">${s.title}</div>
+                <div class="badge-mini">${s.mini}</div>
+              </div>
+            </div>
+            <div class="badge-foot">
+              <div class="badge-status"><span class="st-txt">点击翻面</span><span>→</span></div>
+              <div class="badge-barcode"></div>
+            </div>
+          </div>
+          <div class="badge-face badge-back">
+            <div>
+              <div class="bb-top"><span>STEP ${s.num}</span><span>${s.phase === 1 ? '制作' : '兜底'}</span></div>
+              <div class="bb-title">${s.title}</div>
+              <div class="bb-rules">
+                <p>· ${s.r1}</p>
+                <p>· ${s.r2}</p>
+              </div>
+            </div>
+            <div class="bb-out">${s.out}</div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    const slots = Array.from(grid.querySelectorAll('.lanyard-slot'));
+
+    function stopWalk() {
+      if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+      if (playBtn) playBtn.textContent = '▶ 一步步走一遍';
+    }
+
+    function setStep(idx, sway = true) {
+      activeIdx = (idx + railSteps.length) % railSteps.length;
+      if (activeIdx > maxVisited) maxVisited = activeIdx;
+      const pct = ((activeIdx + 0.5) / railSteps.length) * 100;
+      if (prog) prog.style.width = pct.toFixed(2) + '%';
+      if (counter) counter.textContent = `STEP ${railSteps[activeIdx].num} / 07`;
+
+      slots.forEach((el, i) => {
+        const isAct = i === activeIdx;
+        const isVis = i <= maxVisited;
+        el.classList.toggle('is-active', isAct);
+        el.classList.toggle('is-visited', isVis);
+        const stTxt = el.querySelector('.st-txt');
+        if (stTxt) stTxt.textContent = isVis && !isAct ? '✓ 已走过' : (isAct ? '当前步' : '待走到');
+        if (sway && isAct) {
+          el.classList.remove('is-sway');
+          void el.offsetWidth;
+          el.classList.add('is-sway');
+        }
+      });
+
+      const s = railSteps[activeIdx];
+      if (readout) {
+        readout.classList.toggle('is-p2', s.phase === 2);
+        readout.innerHTML = `
+          <div class="rr-left">
+            <div class="rr-num">${s.num}</div>
+            <div class="rr-text">
+              <h4>${s.title} · ${s.tag}</h4>
+              <p>${s.r1}；${s.r2}。</p>
+            </div>
+          </div>
+          <div class="rr-out">${s.out}</div>`;
+      }
+    }
+
+    slots.forEach((el, i) => {
+      el.addEventListener('click', () => { stopWalk(); setStep(i, true); });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stopWalk(); setStep(i, true); } });
+    });
+    if (prevBtn) prevBtn.addEventListener('click', () => { stopWalk(); setStep(activeIdx - 1, true); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { stopWalk(); setStep(activeIdx + 1, true); });
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        if (walkTimer) { stopWalk(); return; }
+        maxVisited = 0;
+        setStep(0, true);
+        playBtn.textContent = '⏸ 暂停演示';
+        walkTimer = setInterval(() => {
+          if (activeIdx >= railSteps.length - 1) { stopWalk(); return; }
+          setStep(activeIdx + 1, true);
+        }, 1900);
+      });
+    }
+
+    // 首次滚入 3.1 时，从 01 开始轻晃亮相
+    setStep(0, false);
   })();
 
   /* ==================== 6. 第三幕 3.2：四轨 SVG 流光多窗口接力 + 刮刀去 AI 味 ==================== */
