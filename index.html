@@ -541,38 +541,36 @@
   }
   .iphone-display.is-ppt-view .home-bar { background: rgba(255,255,255,0.68); }
 
-  /* ==================== 第二幕 2.1：真实原案沙盒（移植 3D 滚动展平动效） ==================== */
+  /* ==================== 第二幕 2.1：全宽剧场级 3D 滚动展平沙盒 ==================== */
   .scroll-3d-stage {
-    perspective: 820px;
-    perspective-origin: 50% 46%;
-    padding-top: 8px;
+    padding-top: 12px;
   }
   .scroll-3d-head {
     will-change: transform;
+    margin-bottom: 24px;
   }
   .scroll-3d-card {
-    transform-origin: 50% 10%;
+    transform-origin: 50% 12%;
     will-change: transform;
-    border-radius: 22px;
-    padding: 8px;
-    background: linear-gradient(180deg, #2C303A 0%, #16181F 100%);
-    border: 2px solid rgba(154, 162, 184, 0.38);
+    border-radius: 24px;
+    padding: 10px;
+    background: linear-gradient(180deg, #2E323D 0%, #16181F 100%);
+    border: 2px solid rgba(162, 170, 192, 0.42);
     box-shadow:
       0 0 #0000004d,
-      0 12px 24px #00000052,
-      0 42px 44px #00000048,
-      0 90px 56px #0000002c,
-      0 160px 68px #00000010;
+      0 14px 28px #00000058,
+      0 46px 52px #0000004c,
+      0 98px 66px #00000030,
+      0 170px 80px #00000014;
   }
-  .sandbox-grid { display: grid; grid-template-columns: 1.54fr 0.46fr; gap: 24px; align-items: stretch; }
 
   .browser-win {
-    border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
     background: #121318; display: flex; flex-direction: column;
     height: 100%;
   }
   .bw-bar {
-    height: 38px; padding: 0 14px; background: #181A20; border-bottom: 1px solid var(--line);
+    height: 40px; padding: 0 16px; background: #181A20; border-bottom: 1px solid var(--line);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .bw-dots { display: flex; gap: 6px; }
@@ -580,23 +578,39 @@
   .bw-url {
     font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
     background: rgba(255,255,255,0.04); padding: 3px 12px; border-radius: 99px;
-    max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .bw-tools { display: flex; gap: 6px; }
   .bw-btn {
     border: 1px solid var(--line-hi); background: transparent; color: var(--ink-soft);
-    font-size: 11px; padding: 3px 10px; border-radius: 5px; cursor: pointer; text-decoration: none;
+    font-size: 11px; padding: 4px 11px; border-radius: 5px; cursor: pointer; text-decoration: none;
     transition: all 0.2s;
   }
   .bw-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
 
-  .bw-view { position: relative; width: 100%; height: clamp(360px, 60vh, 540px); overflow: hidden; background: #0C0D10; }
+  .bw-view { position: relative; width: 100%; height: clamp(430px, 66vh, 620px); overflow: hidden; background: #0C0D10; }
   .bw-frame { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: none; transform-origin: top left; display: none; background: #FFF; }
   .bw-frame.is-shown { display: block; }
 
-  .sandbox-info {
-    display: flex; flex-direction: column; justify-content: center; gap: 16px;
-    padding: 24px 22px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--line);
+  /* 展窗下方：1/2/3 切换胶囊 + 横向解读底台 */
+  .sandbox-deck {
+    margin-top: 22px;
+    padding: 20px 24px 22px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-hi);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .sandbox-deck-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
   }
   .live-dot {
     display: inline-flex; align-items: center; gap: 7px;
@@ -604,20 +618,32 @@
     white-space: nowrap;
   }
   .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #7BEBA2; box-shadow: 0 0 10px #7BEBA2; flex-shrink: 0; }
-  .si-head-group { display: flex; flex-direction: column; gap: 5px; }
-  .si-title { font-size: 22px; font-weight: 800; line-height: 1.24; color: var(--ink); }
+  .si-head-group { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .si-title { font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--ink); }
   .si-subtitle { font-size: 13px; color: var(--amber-hi); line-height: 1.45; }
-  .si-list { list-style: none; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
-  .si-list li { padding-left: 14px; position: relative; }
-  .si-list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; background: var(--amber); border-radius: 1px; }
-  .si-list strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; margin-bottom: 3px; }
-  .si-list span { display: block; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .si-tip {
-    padding: 11px 13px; border-radius: 8px;
-    background: rgba(217, 155, 82, 0.08); border: 1px dashed rgba(217, 155, 82, 0.3);
+  .si-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
-  .si-tip b { display: block; font-size: 11.5px; color: var(--amber-hi); margin-bottom: 3px; font-family: var(--mono); letter-spacing: 0.06em; }
-  .si-tip span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+  .si-list li {
+    padding: 12px 14px 12px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .si-list li::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; background: var(--amber); border-radius: 0 3px 3px 0; }
+  .si-list strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; margin-bottom: 4px; }
+  .si-list span { display: block; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .si-tip {
+    padding: 10px 14px; border-radius: 9px;
+    background: rgba(217, 155, 82, 0.08); border: 1px dashed rgba(217, 155, 82, 0.3);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .si-tip b { font-size: 11px; color: var(--amber-hi); font-family: var(--mono); letter-spacing: 0.08em; white-space: nowrap; }
+  .si-tip span { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 
   /* ==================== 第二幕 2.2：1 总纲 + 4 条底层心法 · 活体实验舱 ==================== */
   .principle-banner {
@@ -1103,39 +1129,41 @@
     width: 6px; height: 4px; border-radius: 2px; background: #1B1E26;
   }
 
-  /* 3D 翻牌体 */
-  .badge-3d {
+  /* 挂牌主体（点击拉起聚光灯精讲浮层，不再重复写两遍） */
+  .badge-card {
     position: relative;
     width: 100%;
-    height: 222px;
-    transform-style: preserve-3d;
-    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s var(--ease);
-  }
-  .lanyard-slot.is-active .badge-3d { transform: rotateY(180deg) translateY(4px); }
-
-  .badge-face {
-    position: absolute; inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    height: 214px;
     border-radius: 13px;
     overflow: hidden;
     display: flex; flex-direction: column;
-    border: 1px solid rgba(255,255,255,0.12);
-    box-shadow: 0 16px 32px rgba(0,0,0,0.55);
-  }
-
-  /* 正面：工牌外观 */
-  .badge-front {
     background: linear-gradient(180deg, #171922 0%, #0E1016 100%);
     padding: 0 0 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 16px 32px rgba(0,0,0,0.55);
+    transition: transform 0.35s var(--ease), border-color 0.3s, box-shadow 0.35s var(--ease);
   }
-  .lanyard-slot.is-visited .badge-front {
+  .lanyard-slot:hover .badge-card {
+    border-color: rgba(217, 155, 82, 0.52);
+    box-shadow: 0 20px 38px rgba(0,0,0,0.65), 0 0 20px rgba(217,155,82,0.14);
+  }
+  .lanyard-slot.is-visited .badge-card {
     border-color: rgba(217, 155, 82, 0.48);
-    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(217,155,82,0.12);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(217,155,82,0.14);
   }
-  .lanyard-slot[data-phase="2"].is-visited .badge-front {
-    border-color: rgba(83, 208, 160, 0.5);
-    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(83,208,160,0.12);
+  .lanyard-slot.is-active .badge-card {
+    transform: translateY(4px) scale(1.02);
+    border-color: rgba(244, 196, 130, 0.85);
+    box-shadow: 0 22px 42px rgba(0,0,0,0.7), 0 0 28px rgba(217,155,82,0.26);
+  }
+  .lanyard-slot[data-phase="2"].is-visited .badge-card,
+  .lanyard-slot[data-phase="2"]:hover .badge-card {
+    border-color: rgba(83, 208, 160, 0.56);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 0 0 18px rgba(83,208,160,0.16);
+  }
+  .lanyard-slot[data-phase="2"].is-active .badge-card {
+    border-color: rgba(123, 235, 162, 0.88);
+    box-shadow: 0 22px 42px rgba(0,0,0,0.7), 0 0 28px rgba(83,208,160,0.26);
   }
 
   .badge-head {
@@ -1183,61 +1211,152 @@
       #FFF 8px 11px, transparent 11px 13px,
       #FFF 13px 14px, transparent 14px 17px);
   }
+  .rail-hint-foot {
+    margin-top: 14px; text-align: center;
+    font-size: 12px; color: var(--ink-muted); letter-spacing: 0.02em;
+  }
 
-  /* 背面：翻转揭晓的铁律与产出 */
-  .badge-back {
-    transform: rotateY(180deg);
-    background: linear-gradient(160deg, #1E1A14 0%, #101118 100%);
-    border-color: rgba(217, 155, 82, 0.72);
-    box-shadow: 0 18px 36px rgba(0,0,0,0.68), 0 0 28px rgba(217,155,82,0.22);
-    padding: 13px 11px 11px;
-    justify-content: space-between;
+  /* 衣服展台同款：点击吊牌弹出的全屏聚光灯独立展开舞台 */
+  .rail-modal-backdrop {
+    position: fixed; inset: 0; z-index: 280;
+    background: rgba(6, 7, 11, 0.82);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.32s var(--ease);
   }
-  .lanyard-slot[data-phase="2"] .badge-back {
-    background: linear-gradient(160deg, #11211B 0%, #0E1218 100%);
-    border-color: rgba(83, 208, 160, 0.72);
-    box-shadow: 0 18px 36px rgba(0,0,0,0.68), 0 0 28px rgba(83,208,160,0.2);
-  }
-  .bb-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 9.5px; color: var(--amber-hi); letter-spacing: 0.08em; }
-  .lanyard-slot[data-phase="2"] .bb-top { color: #7BEBA2; }
-  .bb-title { font-size: 13.5px; font-weight: 800; color: #FFF; margin-top: 6px; line-height: 1.3; }
-  .bb-rules { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
-  .bb-rules p { font-size: 11px; color: var(--ink-soft); line-height: 1.48; }
-  .bb-out {
-    margin-top: auto; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.15);
-    font-size: 10.5px; font-weight: 700; color: var(--amber-hi);
-  }
-  .lanyard-slot[data-phase="2"] .bb-out { color: #7BEBA2; }
+  .rail-modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
-  /* 底部联动足迹详情条（后排观众也一眼看清当前步） */
-  .rail-readout {
-    margin-top: 20px;
-    padding: 16px 20px;
-    border-radius: 13px;
-    border: 1px solid rgba(217, 155, 82, 0.28);
-    background: rgba(255,255,255,0.025);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+  .rail-modal {
+    position: relative;
+    width: min(980px, 100%);
+    min-height: 500px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background:
+      radial-gradient(46% 68% at 24% 0%, rgba(217, 155, 82, 0.16), transparent 72%),
+      linear-gradient(155deg, #11131B 0%, #090A0F 100%);
+    box-shadow: 0 36px 100px rgba(0,0,0,0.85);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    transform: translateY(20px) scale(0.96);
+    transition: transform 0.38s var(--ease);
+  }
+  .rail-modal-backdrop.open .rail-modal { transform: translateY(0) scale(1); }
+  .rail-modal.is-p2 {
+    background:
+      radial-gradient(46% 68% at 24% 0%, rgba(83, 208, 160, 0.16), transparent 72%),
+      linear-gradient(155deg, #0E1617 0%, #090A0F 100%);
+  }
+
+  .rm-close {
+    position: absolute; top: 20px; right: 22px; z-index: 10;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.04);
+    color: var(--ink);
+    font-size: 12.5px; font-weight: 600;
+    padding: 7px 16px; border-radius: 99px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .rm-close:hover { border-color: var(--amber); color: var(--amber-hi); background: rgba(217,155,82,0.12); }
+
+  /* 左侧：垂线悬吊大工牌聚光灯舞台 */
+  .rm-visual {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 0 32px 44px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .rm-wire {
+    width: 2px; height: 96px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.28));
+    box-shadow: 0 0 12px rgba(255,255,255,0.28);
+  }
+  .rm-hang {
+    display: flex; flex-direction: column; align-items: center;
+    transform-origin: 50% 0%;
+    animation: rmGentleSway 4.8s ease-in-out infinite;
+  }
+  @keyframes rmGentleSway {
+    0%, 100% { transform: rotate(-1.4deg); }
+    50% { transform: rotate(1.4deg); }
+  }
+  .rm-clip {
+    width: 24px; height: 18px; margin-bottom: -6px; z-index: 2;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #F0F3FA, #8D95A8 55%, #464C5C);
+    border: 1px solid rgba(255,255,255,0.45);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.7);
+  }
+  .rm-hero-badge {
+    width: 224px; height: 298px;
+    border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #1B1E28 0%, #0E1017 100%);
+    border: 1px solid rgba(217, 155, 82, 0.58);
+    box-shadow: 0 28px 64px rgba(0,0,0,0.78), 0 0 42px rgba(217,155,82,0.18);
+    display: flex; flex-direction: column;
+  }
+  .rail-modal.is-p2 .rm-hero-badge {
+    border-color: rgba(83, 208, 160, 0.58);
+    box-shadow: 0 28px 64px rgba(0,0,0,0.78), 0 0 42px rgba(83,208,160,0.18);
+  }
+  .rm-hb-head {
+    padding: 18px 18px 16px;
+    background: linear-gradient(135deg, rgba(217,155,82,0.34), rgba(168,108,42,0.12));
+    border-bottom: 1px solid rgba(217,155,82,0.28);
+  }
+  .rail-modal.is-p2 .rm-hb-head {
+    background: linear-gradient(135deg, rgba(83,208,160,0.3), rgba(36,128,92,0.12));
+    border-bottom-color: rgba(83,208,160,0.28);
+  }
+  .rm-hb-num { font-family: var(--mono); font-size: 42px; font-weight: 800; color: var(--amber-hi); line-height: 1; }
+  .rail-modal.is-p2 .rm-hb-num { color: #7BEBA2; }
+  .rm-hb-tag { margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.82); letter-spacing: 0.08em; }
+  .rm-hb-body { flex: 1; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .rm-hb-title { font-size: 21px; font-weight: 800; color: #FFF; line-height: 1.3; }
+  .rm-hb-out { font-size: 12px; color: var(--amber-hi); font-weight: 700; margin-top: 8px; }
+  .rail-modal.is-p2 .rm-hb-out { color: #7BEBA2; }
+
+  /* 右侧：编辑感详述区（类衣服展台右侧排版） */
+  .rm-copy {
+    padding: 58px 46px 38px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  }
+  .rm-step-k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--amber); margin-bottom: 10px; }
+  .rail-modal.is-p2 .rm-step-k { color: #7BEBA2; }
+  .rm-title { font-size: clamp(26px, 3vw, 34px); font-weight: 800; color: #FFF; line-height: 1.24; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .rm-desc { font-size: 14.5px; color: var(--ink-soft); line-height: 1.85; margin-bottom: 12px; }
+  .rm-tip {
+    font-size: 13.5px; color: var(--ink-muted); line-height: 1.75;
+    padding-left: 12px; border-left: 2px solid rgba(217,155,82,0.5);
+  }
+  .rail-modal.is-p2 .rm-tip { border-left-color: rgba(83,208,160,0.55); }
+
+  .rm-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .rm-pill {
+    font-size: 12px; color: var(--ink-soft);
+    padding: 6px 13px; border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.03);
+  }
+  .rm-pill.hi { border-color: rgba(217,155,82,0.45); color: var(--amber-hi); background: rgba(217,155,82,0.09); }
+  .rail-modal.is-p2 .rm-pill.hi { border-color: rgba(83,208,160,0.45); color: #7BEBA2; background: rgba(83,208,160,0.09); }
+
+  .rm-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08);
     flex-wrap: wrap;
-    animation: fadeSoft 0.28s var(--ease);
   }
-  .rail-readout.is-p2 { border-color: rgba(83, 208, 160, 0.34); }
-  .rr-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
-  .rr-num {
-    font-family: var(--mono); font-size: 28px; font-weight: 800; line-height: 1;
-    color: var(--amber-hi); flex-shrink: 0;
+  .rm-dots { display: flex; gap: 6px; align-items: center; }
+  .rm-dot {
+    width: 8px; height: 8px; border-radius: 99px; border: none; padding: 0;
+    background: rgba(255,255,255,0.18); cursor: pointer; transition: all 0.25s;
   }
-  .rail-readout.is-p2 .rr-num { color: #7BEBA2; }
-  .rr-text h4 { font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 3px; }
-  .rr-text p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
-  .rr-out {
-    padding: 8px 14px; border-radius: 9px;
-    background: rgba(217,155,82,0.1); border: 1px solid rgba(217,155,82,0.32);
-    font-size: 12.5px; color: var(--amber-hi); font-weight: 700; white-space: nowrap;
-  }
-  .rail-readout.is-p2 .rr-out { background: rgba(83,208,160,0.1); border-color: rgba(83,208,160,0.34); color: #7BEBA2; }
+  .rm-dot.done { background: rgba(217,155,82,0.5); }
+  .rm-dot.active { width: 24px; background: var(--amber); }
+  .rail-modal.is-p2 .rm-dot.active { background: #53D0A0; }
 
   .epilogue {
     margin-top: 84px; padding: 64px 0 36px; border-top: 1px solid var(--line);
@@ -1283,9 +1402,13 @@
     .act-section { padding: 72px 18px 64px; }
     .sub-module { margin-top: 56px; padding-top: 44px; }
 
-    .act1-grid, .sandbox-grid, .mindset-grid, .evo-box, .bus-shell, .swiss-demo {
-      grid-template-columns: 1fr; gap: 20px;
+    .act1-grid, .mindset-grid, .evo-box, .bus-shell, .swiss-demo, .si-list, .rail-modal {
+      grid-template-columns: 1fr; gap: 18px;
     }
+    .rm-visual { padding: 0 20px 18px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .rm-wire { height: 34px; }
+    .rm-hero-badge { width: 190px; height: 224px; }
+    .rm-copy { padding: 20px 22px 24px; }
     .bus-svg-bridge { display: none; }
     .five-strip, .bi-rules, .swiss-kpis, .quotes-row { grid-template-columns: 1fr; }
     .rail-stage { padding: 18px 14px 20px; }
@@ -1474,48 +1597,51 @@
       <h2 class="act-title">三个真实原案，与背后的<span>底层心法</span>。</h2>
     </div>
 
-    <!-- 2.1 三大真实交付原案现场互动（外部移植 3D 透视滚动展平动效） -->
+    <!-- 2.1 三大真实交付原案现场互动（全宽纯展窗 + 夸张 3D 滚动展平 + 底部切换解读底台） -->
     <div class="scroll-3d-stage fx d1" id="sandboxScrollStage">
       <div class="sub-head scroll-3d-head" id="sandboxScrollHead">
         <div>
           <div class="sub-k">2.1 / LIVE DELIVERABLES SANDBOX</div>
           <h3 class="sub-h">换个思路交方案：窗口内直接操作原案</h3>
         </div>
-        <div class="slide-group sq" id="s3Tabs">
-          <button class="sg-btn is-lit active" data-case="ab">01 能跳讲 · AB联博提案</button>
-          <button class="sg-btn" data-case="annual">02 零压力 · 国寿述职</button>
-          <button class="sg-btn" data-case="cinema">03 3D画廊 · 抖音接单</button>
+        <div class="live-dot">LIVE · 窗口内可直接操作</div>
+      </div>
+
+      <!-- 全宽纯展示 3D 巨幕 -->
+      <div class="scroll-3d-card" id="sandboxScrollCard">
+        <div class="browser-win">
+          <div class="bw-bar">
+            <span class="bw-dots"><i></i><i></i><i></i></span>
+            <span class="bw-url" id="lbUrl">sites.dev.madfireai.com/ab-proposal-2027</span>
+            <div class="bw-tools">
+              <button class="bw-btn" id="lbReload">重置 ↻</button>
+              <a class="bw-btn" id="lbOpenNew" href="works/ab-proposal.html" target="_blank" rel="noopener">新窗全屏 ↗</a>
+            </div>
+          </div>
+          <div class="bw-view" id="lbViewport">
+            <iframe class="bw-frame is-shown" id="frame-ab" data-src="works/ab-proposal.html" title="AB 联博真实网页"></iframe>
+            <iframe class="bw-frame" id="frame-annual" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘"></iframe>
+            <iframe class="bw-frame" id="frame-cinema" data-src="works/guoshou-cinema.html" title="国寿抖音栏目真实网页"></iframe>
+          </div>
         </div>
       </div>
 
-      <div class="sandbox-grid">
-        <div class="scroll-3d-card" id="sandboxScrollCard">
-          <div class="browser-win">
-            <div class="bw-bar">
-              <span class="bw-dots"><i></i><i></i><i></i></span>
-              <span class="bw-url" id="lbUrl">sites.dev.madfireai.com/ab-proposal-2027</span>
-              <div class="bw-tools">
-                <button class="bw-btn" id="lbReload">重置 ↻</button>
-                <a class="bw-btn" id="lbOpenNew" href="works/ab-proposal.html" target="_blank" rel="noopener">新窗全屏 ↗</a>
-              </div>
-            </div>
-            <div class="bw-view" id="lbViewport">
-              <iframe class="bw-frame is-shown" id="frame-ab" data-src="works/ab-proposal.html" title="AB 联博真实网页"></iframe>
-              <iframe class="bw-frame" id="frame-annual" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘"></iframe>
-              <iframe class="bw-frame" id="frame-cinema" data-src="works/guoshou-cinema.html" title="国寿抖音栏目真实网页"></iframe>
-            </div>
+      <!-- 展窗下方：1/2/3 切换胶囊 + 三列横向解读 -->
+      <div class="sandbox-deck spot-card">
+        <div class="sandbox-deck-top">
+          <div class="slide-group sq" id="s3Tabs">
+            <button class="sg-btn is-lit active" data-case="ab">01 能跳讲 · AB联博提案</button>
+            <button class="sg-btn" data-case="annual">02 零压力 · 国寿述职</button>
+            <button class="sg-btn" data-case="cinema">03 3D画廊 · 抖音接单</button>
           </div>
-        </div>
-
-        <div class="sandbox-info spot-card">
-          <div class="live-dot">LIVE · 窗口内可直接操作</div>
           <div class="si-head-group">
             <h4 class="si-title" id="s3Title"></h4>
             <div class="si-subtitle" id="s3Sub"></div>
           </div>
-          <ul class="si-list" id="s3Bullets"></ul>
-          <div class="si-tip" id="s3TryTip"></div>
         </div>
+
+        <ul class="si-list" id="s3Bullets"></ul>
+        <div class="si-tip" id="s3TryTip"></div>
       </div>
     </div>
 
@@ -1701,7 +1827,7 @@
           <div class="rail-grid" id="railGrid"></div>
         </div>
 
-        <div class="rail-readout" id="railReadout"></div>
+        <div class="rail-hint-foot">点击任意一块吊牌，弹出独立聚光灯大图精讲（也支持右上角「一步步走一遍」自动推进足迹）</div>
       </div>
     </div>
 
@@ -1819,6 +1945,49 @@
 </main>
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="全屏预览" /></div>
+
+<!-- 3.1 吊牌聚光灯独立展开浮层（衣服展台同款：左垂吊大工牌 + 右侧详述） -->
+<div class="rail-modal-backdrop" id="railModalBackdrop" role="dialog" aria-modal="true" aria-label="步骤详情精讲">
+  <div class="rail-modal" id="railModal">
+    <button class="rm-close" id="rmClose">Close ×</button>
+    <div class="rm-visual">
+      <div class="rm-wire"></div>
+      <div class="rm-hang">
+        <div class="rm-clip"></div>
+        <div class="rm-hero-badge">
+          <div class="rm-hb-head">
+            <div class="badge-slot-hole"></div>
+            <div class="rm-hb-num" id="rmNum">01</div>
+            <div class="rm-hb-tag" id="rmTag">先定神</div>
+          </div>
+          <div class="rm-hb-body">
+            <div>
+              <div class="rm-hb-title" id="rmCardTitle">定整体逻辑</div>
+              <div class="rm-hb-out" id="rmCardOut">产出 · 干净大纲</div>
+            </div>
+            <div class="badge-barcode" style="opacity:0.4;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rm-copy">
+      <div>
+        <div class="rm-step-k" id="rmStepK">01 / 07 · PHASE 01 制作五步</div>
+        <h3 class="rm-title" id="rmTitle">定整体逻辑 · 先定神</h3>
+        <p class="rm-desc" id="rmDesc"></p>
+        <p class="rm-tip" id="rmTip"></p>
+        <div class="rm-pills" id="rmPills"></div>
+      </div>
+      <div class="rm-nav">
+        <div class="rm-dots" id="rmDots"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="rail-btn" id="rmPrev">← 上一步</button>
+          <button class="rail-btn is-primary" id="rmNext">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function() {
@@ -2249,7 +2418,7 @@
   document.querySelectorAll('#evoTabs .sg-btn').forEach(btn => btn.addEventListener('click', () => renderEvo(btn.dataset.emode)));
   renderEvo('ring3d');
 
-  /* ==================== 5.5 外部移植：ContainerScroll 3D 透视滚动展平动效（大幅度视觉版） ==================== */
+  /* ==================== 5.5 外部移植：ContainerScroll 3D 透视滚动展平动效（全宽剧场夸张版） ==================== */
   (function initContainerScroll3D() {
     const stage = document.getElementById('sandboxScrollStage');
     const head = document.getElementById('sandboxScrollHead');
@@ -2263,22 +2432,22 @@
       const rect = stage.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const isMob = window.innerWidth <= 768;
-      // 进入视口底部(vh*0.98) → 到达视口顶部舒适观看位(vh*0.14) 全程大幅度从 38° 俯角立起展平
-      const raw = (vh * 0.98 - rect.top) / (vh * 0.84);
+      // 滚入视口底部 → 到达正中舒适观看位，全程从 46° 大倾角立起并放大展平
+      const raw = (vh * 1.02 - rect.top) / (vh * 0.88);
       const p = Math.max(0, Math.min(1, raw));
-      const ease = Math.pow(p, 1.08);
+      const ease = Math.pow(p, 1.12);
 
-      if (p >= 0.992) {
-        // 展平到位后清空 transform，保证内嵌真网页文字与点击 100% 锐利无偏移
+      if (p >= 0.985) {
+        // 展平到位后清空 transform，保证全宽真网页文字与点击 100% 锐利无偏移
         card.style.transform = 'none';
         if (head) head.style.transform = 'none';
         return;
       }
-      const rotX = (isMob ? 18 : 30) * (1 - ease);
-      const sc = isMob ? (0.91 + 0.09 * ease) : (0.90 + 0.10 * ease);
-      const cardY = (isMob ? 24 : 46) * (1 - ease);
-      const headY = (isMob ? -10 : -24) * ease;
-      card.style.transform = `perspective(950px) translateY(${cardY.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      const rotX = (isMob ? 24 : 46) * (1 - ease);
+      const sc = isMob ? (0.86 + 0.14 * ease) : (0.80 + 0.20 * ease);
+      const cardY = (isMob ? 36 : 84) * (1 - ease);
+      const headY = (isMob ? -14 : -38) * ease;
+      card.style.transform = `perspective(860px) translateY(${cardY.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       if (head) head.style.transform = `translateY(${headY.toFixed(1)}px)`;
     }
 
@@ -2290,25 +2459,82 @@
     update3D();
   })();
 
-  /* ==================== 5.8 第三幕 3.1：金属轨道七步足迹吊牌（Lanyard Rail） ==================== */
+  /* ==================== 5.8 第三幕 3.1：金属轨道七步足迹吊牌 + 聚光灯独立展开浮层 ==================== */
   (function initLanyardRail() {
     const railSteps = [
-      { num: '01', phase: 1, tag: '先定神', title: '定整体逻辑', mini: '先理清故事线与汇报顺序', r1: '先理清汇报顺序与故事线', r2: '逻辑没拍板，绝不出网页', out: '产出 · 干净大纲' },
-      { num: '02', phase: 1, tag: '定形态', title: '定展现架构', mini: '滑到底、切屏还是藏弹窗', r1: '定好滑到底、切屏还是跳转', r2: '定好哪些藏进弹窗与折叠', out: '产出 · 分层结构' },
-      { num: '03', phase: 1, tag: '做减法', title: '定每页露字', mini: '文字没删精简绝不画网页', r1: '文字没删精简，绝不画网页', r2: '一图能懂不加字，省 80% 返工', out: '产出 · 精简露字' },
-      { num: '04', phase: 1, tag: '把审美', title: '定视觉风格', mini: '先立甲方品牌气场再抠细节', r1: '网页出炉先看整体品牌气场', r2: '大方向稳了，再去抠小细节', out: '产出 · 高定初稿' },
-      { num: '05', phase: 1, tag: '克制加', title: '调交互动效', mini: '动画永远排在最后按需克制', r1: '动画永远排在最后一步', r2: '按场景克制加，绝不花哨炫技', out: '产出 · 丝滑成稿' },
-      { num: '06', phase: 2, tag: '真机测', title: '真机测手机', mini: '微信打开字不挤图不裁', r1: '客户九成在微信里拿手机点开', r2: '交活前真机滑一遍：字不挤、图不裁、顺手', out: '产出 · 移动友好版' },
-      { num: '07', phase: 2, tag: '双兜底', title: '转公文 Word', mini: '网页破局，Word 存档汇报', r1: '网页用来提案破局、建立专属感', r2: 'Word 方便甲方改字、存档、向上汇报兜底', out: '产出 · 标准公文 Word' }
+      {
+        num: '01', phase: 1, tag: '先定神', title: '定整体逻辑', mini: '先理清故事线与汇报顺序',
+        desc: '做网页最忌讳一上来就让 AI “帮我写个酷炫页面”。我会先在独立文字窗口里，把整份汇报的受众、目标、章节顺序和每章的核心结论全部聊透，逻辑没拍板之前，绝不碰一行页面代码。',
+        tip: '怎么跟 AI 说：“先别出网页，只给我一版三段式汇报大纲，每章用一句话说清结论，我们确认逻辑再往下走。”',
+        pills: ['铁律：逻辑未定不出页', '产出：干净大纲', '防翻车：避免写完推倒重来'],
+        out: '产出 · 干净大纲'
+      },
+      {
+        num: '02', phase: 1, tag: '定形态', title: '定展现架构', mini: '滑到底、切屏还是藏弹窗',
+        desc: '同样的内容，讲给领导听和发给客户自己看，页面形态完全不同。这一步先定好整页是一镜滑到底、横向翻页，还是带二级跳转；更关键的是定好哪些核心结论放外页，哪些大段细节藏进弹窗或折叠层。',
+        tip: '怎么跟 AI 说：“外页只留 3 个核心板块，完整分镜和口播稿全部藏进点击弹窗里，绝不要把所有信息一股脑摊平。”',
+        pills: ['铁律：按场景选架构', '产出：分层结构图', '防翻车：杜绝信息压迫感'],
+        out: '产出 · 分层结构'
+      },
+      {
+        num: '03', phase: 1, tag: '做减法', title: '定每页露字', mini: '文字没删精简绝不画网页',
+        desc: '这是省掉 80% 无效返工最关键的一步。把每一屏最终要露在页面上的大标题、副标题和短句全部审完、删干净——一张图能懂的绝不加字，一句话说清的绝不堆段落，确认文字定稿后再让 AI 开始画网页。',
+        tip: '怎么跟 AI 说：“把每一页真正会露在屏幕上的文字逐行给我看，强制断句换行，每张卡片不超过两行，我确认后再出网页。”',
+        pills: ['铁律：字没删完不画页', '产出：精简露字底稿', '防翻车：省掉 80% 反复改字'],
+        out: '产出 · 精简露字'
+      },
+      {
+        num: '04', phase: 1, tag: '把审美', title: '定视觉风格', mini: '先立甲方品牌气场再抠细节',
+        desc: '带着定稿文字和单独生好的配图跑出第一版完整网页骨架。这一轮不要先纠结某个按钮差 2 像素，而是先看整体气场对不对——外资金融够不够冷静、国企年报够不够庄重、短视频宣讲够不够有剧场感。',
+        tip: '怎么跟 AI 说：“按甲方品牌色定调性，先稳住整体版式层级和大字小字对比，大方向确认后再逐块精修细节。”',
+        pills: ['铁律：先大方向后小细节', '产出：高定视觉骨架', '防翻车：拒绝通用紫黑模板'],
+        out: '产出 · 高定初稿'
+      },
+      {
+        num: '05', phase: 1, tag: '克制加', title: '调交互动效', mini: '动画永远排在最后按需克制',
+        desc: '交互和动画永远放在最后一步。如果上下文已经很长，就把当前最满意的骨架源码带进新窗口接力打磨——按内容需要借外部组件（比如 3D 画廊、对比滑杆），但始终克制，绝不为了炫技让页面变卡、抢走内容焦点。',
+        tip: '怎么跟 AI 说：“把骨架带到新窗口，只给这一屏加上外部借来的组件效果，砍掉多余炫光，确保交互流畅不抢戏。”',
+        pills: ['铁律：动效永远排最后', '产出：丝滑交互成稿', '防翻车：带源码换新窗防失忆'],
+        out: '产出 · 丝滑成稿'
+      },
+      {
+        num: '06', phase: 2, tag: '真机测', title: '真机测手机', mini: '微信打开字不挤图不裁',
+        desc: '大客户和领导九成是在微信里拿手机点开链接。电脑上看着再惊艳，手机端一旦出现标题尴尬换行、导航被截断、横滑卡死，好感瞬间清零。交活前必须在真实手机上从头滑到尾检查一遍。',
+        tip: '实测清查清单：导航不省略、大标题不孤字换行、左右不溢出白边、外部借来的组件手指触屏滑动顺畅。',
+        pills: ['铁律：不测真机不发客户', '产出：移动友好交付版', '防翻车：彻底消灭手机排版翻车'],
+        out: '产出 · 移动友好版'
+      },
+      {
+        num: '07', phase: 2, tag: '双兜底', title: '转公文 Word', mini: '网页破局，Word 存档汇报',
+        desc: '服务国企与大型甲方，网页负责提案破局、建立定制专属感；但客户内部走流程、改字批注或向上层领导汇总时，往往还是需要传统文档。所有网页定稿后，一键让 AI 转出一版规范 Word 同步交付，做到万无一失。',
+        tip: '交付话术：“老板，在线交互版链接发您手机里先看效果；同步整理好了标准排版 Word 版，方便您内部流转和微调。”',
+        pills: ['铁律：网页惊艳 + Word 兜底', '产出：标准公文 Word', '防翻车：无缝衔接大客户流程'],
+        out: '产出 · 标准公文 Word'
+      }
     ];
 
     const grid = document.getElementById('railGrid');
     const prog = document.getElementById('railProgress');
     const counter = document.getElementById('railCounter');
-    const readout = document.getElementById('railReadout');
     const prevBtn = document.getElementById('railPrev');
     const nextBtn = document.getElementById('railNext');
     const playBtn = document.getElementById('railPlay');
+
+    const backdrop = document.getElementById('railModalBackdrop');
+    const modal = document.getElementById('railModal');
+    const rmClose = document.getElementById('rmClose');
+    const rmNum = document.getElementById('rmNum');
+    const rmTag = document.getElementById('rmTag');
+    const rmCardTitle = document.getElementById('rmCardTitle');
+    const rmCardOut = document.getElementById('rmCardOut');
+    const rmStepK = document.getElementById('rmStepK');
+    const rmTitle = document.getElementById('rmTitle');
+    const rmDesc = document.getElementById('rmDesc');
+    const rmTip = document.getElementById('rmTip');
+    const rmPills = document.getElementById('rmPills');
+    const rmDots = document.getElementById('rmDots');
+    const rmPrev = document.getElementById('rmPrev');
+    const rmNext = document.getElementById('rmNext');
     if (!grid) return;
 
     let activeIdx = 0;
@@ -2319,36 +2545,23 @@
       <div class="lanyard-slot" data-ri="${i}" data-phase="${s.phase}" role="button" tabindex="0" aria-label="第${s.num}步 ${s.title}">
         <div class="lanyard-strap"></div>
         <div class="lanyard-clip"></div>
-        <div class="badge-3d">
-          <div class="badge-face badge-front">
-            <div class="badge-head">
-              <div class="badge-slot-hole"></div>
-              <div class="badge-head-row">
-                <span class="badge-num">${s.num}</span>
-                <span class="badge-tag">${s.tag}</span>
-              </div>
-            </div>
-            <div class="badge-body">
-              <div>
-                <div class="badge-title">${s.title}</div>
-                <div class="badge-mini">${s.mini}</div>
-              </div>
-            </div>
-            <div class="badge-foot">
-              <div class="badge-status"><span class="st-txt">点击翻面</span><span>→</span></div>
-              <div class="badge-barcode"></div>
+        <div class="badge-card">
+          <div class="badge-head">
+            <div class="badge-slot-hole"></div>
+            <div class="badge-head-row">
+              <span class="badge-num">${s.num}</span>
+              <span class="badge-tag">${s.tag}</span>
             </div>
           </div>
-          <div class="badge-face badge-back">
+          <div class="badge-body">
             <div>
-              <div class="bb-top"><span>STEP ${s.num}</span><span>${s.phase === 1 ? '制作' : '兜底'}</span></div>
-              <div class="bb-title">${s.title}</div>
-              <div class="bb-rules">
-                <p>· ${s.r1}</p>
-                <p>· ${s.r2}</p>
-              </div>
+              <div class="badge-title">${s.title}</div>
+              <div class="badge-mini">${s.mini}</div>
             </div>
-            <div class="bb-out">${s.out}</div>
+          </div>
+          <div class="badge-foot">
+            <div class="badge-status"><span class="st-txt">点击展开</span><span>↗</span></div>
+            <div class="badge-barcode"></div>
           </div>
         </div>
       </div>`).join('');
@@ -2358,6 +2571,39 @@
     function stopWalk() {
       if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
       if (playBtn) playBtn.textContent = '▶ 一步步走一遍';
+    }
+
+    function fillModal(idx) {
+      const s = railSteps[idx];
+      modal.classList.toggle('is-p2', s.phase === 2);
+      rmNum.textContent = s.num;
+      rmTag.textContent = s.tag;
+      rmCardTitle.textContent = s.title;
+      rmCardOut.textContent = s.out;
+      rmStepK.textContent = `${s.num} / 07 · ${s.phase === 1 ? 'PHASE 01 制作五步' : 'PHASE 02 保命交付'}`;
+      rmTitle.textContent = `${s.title} · ${s.tag}`;
+      rmDesc.textContent = s.desc;
+      rmTip.textContent = s.tip;
+      rmPills.innerHTML = s.pills.map((p, pi) => `<span class="rm-pill ${pi === 1 ? 'hi' : ''}">${p}</span>`).join('');
+      rmDots.innerHTML = railSteps.map((item, di) =>
+        `<button class="rm-dot ${di === idx ? 'active' : (di <= maxVisited ? 'done' : '')}" data-di="${di}" title="第${item.num}步 ${item.title}"></button>`
+      ).join('');
+      rmDots.querySelectorAll('.rm-dot').forEach(dot => {
+        dot.addEventListener('click', () => { setStep(Number(dot.dataset.di), false); fillModal(activeIdx); });
+      });
+    }
+
+    function openModal(idx) {
+      stopWalk();
+      setStep(idx, true);
+      fillModal(activeIdx);
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
     }
 
     function setStep(idx, sway = true) {
@@ -2373,32 +2619,18 @@
         el.classList.toggle('is-active', isAct);
         el.classList.toggle('is-visited', isVis);
         const stTxt = el.querySelector('.st-txt');
-        if (stTxt) stTxt.textContent = isVis && !isAct ? '✓ 已走过' : (isAct ? '当前步' : '待走到');
+        if (stTxt) stTxt.textContent = isAct ? '当前步 · 点看' : (isVis ? '✓ 已走过' : '点击展开');
         if (sway && isAct) {
           el.classList.remove('is-sway');
           void el.offsetWidth;
           el.classList.add('is-sway');
         }
       });
-
-      const s = railSteps[activeIdx];
-      if (readout) {
-        readout.classList.toggle('is-p2', s.phase === 2);
-        readout.innerHTML = `
-          <div class="rr-left">
-            <div class="rr-num">${s.num}</div>
-            <div class="rr-text">
-              <h4>${s.title} · ${s.tag}</h4>
-              <p>${s.r1}；${s.r2}。</p>
-            </div>
-          </div>
-          <div class="rr-out">${s.out}</div>`;
-      }
     }
 
     slots.forEach((el, i) => {
-      el.addEventListener('click', () => { stopWalk(); setStep(i, true); });
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stopWalk(); setStep(i, true); } });
+      el.addEventListener('click', () => openModal(i));
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); } });
     });
     if (prevBtn) prevBtn.addEventListener('click', () => { stopWalk(); setStep(activeIdx - 1, true); });
     if (nextBtn) nextBtn.addEventListener('click', () => { stopWalk(); setStep(activeIdx + 1, true); });
@@ -2411,11 +2643,20 @@
         walkTimer = setInterval(() => {
           if (activeIdx >= railSteps.length - 1) { stopWalk(); return; }
           setStep(activeIdx + 1, true);
-        }, 1900);
+        }, 1600);
       });
     }
+    if (rmClose) rmClose.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+    if (rmPrev) rmPrev.addEventListener('click', () => { setStep(activeIdx - 1, false); fillModal(activeIdx); });
+    if (rmNext) rmNext.addEventListener('click', () => { setStep(activeIdx + 1, false); fillModal(activeIdx); });
+    document.addEventListener('keydown', e => {
+      if (!backdrop.classList.contains('open')) return;
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'ArrowLeft') { setStep(activeIdx - 1, false); fillModal(activeIdx); }
+      else if (e.key === 'ArrowRight') { setStep(activeIdx + 1, false); fillModal(activeIdx); }
+    });
 
-    // 首次滚入 3.1 时，从 01 开始轻晃亮相
     setStep(0, false);
   })();
 
