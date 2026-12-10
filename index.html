@@ -541,13 +541,35 @@
   }
   .iphone-display.is-ppt-view .home-bar { background: rgba(255,255,255,0.68); }
 
-  /* ==================== 第二幕 2.1：真实原案沙盒 ==================== */
+  /* ==================== 第二幕 2.1：真实原案沙盒（移植 3D 滚动展平动效） ==================== */
+  .scroll-3d-stage {
+    perspective: 1100px;
+    perspective-origin: 50% 42%;
+  }
+  .scroll-3d-head {
+    will-change: transform;
+    transition: transform 0.08s linear;
+  }
+  .scroll-3d-card {
+    transform-origin: 50% 18%;
+    will-change: transform;
+    border-radius: 22px;
+    padding: 8px;
+    background: linear-gradient(180deg, #272A33 0%, #16181F 100%);
+    border: 2px solid rgba(138, 146, 166, 0.34);
+    box-shadow:
+      0 0 #0000004d,
+      0 9px 20px #0000004a,
+      0 37px 37px #00000042,
+      0 84px 50px #00000026,
+      0 149px 60px #0000000a;
+  }
   .sandbox-grid { display: grid; grid-template-columns: 1.54fr 0.46fr; gap: 24px; align-items: stretch; }
 
   .browser-win {
-    border-radius: 14px; overflow: hidden; border: 1px solid var(--line-hi);
+    border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
     background: #121318; display: flex; flex-direction: column;
-    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.65);
+    height: 100%;
   }
   .bw-bar {
     height: 38px; padding: 0 14px; background: #181A20; border-bottom: 1px solid var(--line);
@@ -658,7 +680,9 @@
     transition: all 0.25s var(--ease);
   }
   .sw-dot i { width: 8px; height: 8px; border-radius: 50%; display: block; }
-  .sw-dot.active { border-color: #FFF; color: #FFF; background: rgba(255,255,255,0.14); }
+  .sw-dot:focus { outline: none; }
+  .sw-dot:focus-visible { box-shadow: 0 0 0 2px var(--amber); }
+  .sw-dot.active { border-color: var(--amber); color: #FFF; background: rgba(217,155,82,0.16); }
 
   .pod-brand-preview {
     border-radius: 10px;
@@ -668,11 +692,11 @@
     margin-bottom: 12px;
   }
   .pod-brand-preview[data-skin="finance"] { background: #FFFFFF; color: #0E2336; border-color: rgba(30,155,215,0.4); }
-  .pod-brand-preview[data-skin="editorial"] { background: #FAF9F6; color: #111; border-color: rgba(216,35,30,0.4); }
+  .pod-brand-preview[data-skin="editorial"] { background: linear-gradient(135deg, #070B14 0%, #101A2E 100%); color: #F5F2E8; border-color: rgba(229,189,71,0.52); }
   .pod-brand-preview[data-skin="cinema"] { background: #141416; color: #F5F5F5; border-color: rgba(229,9,20,0.55); }
   .pbp-k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 4px; }
   .pod-brand-preview[data-skin="finance"] .pbp-k { color: #1E9BD7; }
-  .pod-brand-preview[data-skin="editorial"] .pbp-k { color: #D8231E; }
+  .pod-brand-preview[data-skin="editorial"] .pbp-k { color: #E5BD47; }
   .pod-brand-preview[data-skin="cinema"] .pbp-k { color: #E50914; }
   .pbp-t { font-size: 16px; font-weight: 800; line-height: 1.35; }
 
@@ -806,7 +830,7 @@
   .five-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 3px; }
   .five-card span { font-size: 12px; color: var(--ink-soft); line-height: 1.5; display: block; }
 
-  /* ==================== 第二幕 2.4：SVG 流光信号总线拆产线 + 刮刀去 AI 味 ==================== */
+  /* ==================== 第三幕 3.2：SVG 流光信号总线多窗口接力 + 刮刀去 AI 味 ==================== */
   .bus-shell {
     display: grid;
     grid-template-columns: 1fr 92px 1fr;
@@ -818,15 +842,15 @@
     background: var(--bg-card);
     border: 1px solid var(--line-hi);
     border-radius: 16px;
-    padding: 20px 18px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   }
 
   .track-node {
     position: relative; text-align: left; border: 1px solid var(--line);
-    background: rgba(255,255,255,0.02); border-radius: 12px; padding: 15px 16px 15px 18px;
+    background: rgba(255,255,255,0.02); border-radius: 12px; padding: 13px 15px 13px 17px;
     cursor: pointer; display: grid; grid-template-columns: auto 1fr auto;
-    align-items: center; gap: 14px; transition: all 0.32s var(--ease); color: var(--ink);
+    align-items: center; gap: 13px; transition: all 0.32s var(--ease); color: var(--ink);
   }
   .track-node::before {
     content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
@@ -1054,7 +1078,7 @@
   <nav class="nav-acts" id="navActs">
     <button class="nav-act active" data-target="act-1">01 破局</button>
     <button class="nav-act" data-target="act-2">02 案例与心法</button>
-    <button class="nav-act" data-target="act-3">03 落地流程</button>
+    <button class="nav-act" data-target="act-3">03 实操与交付</button>
   </nav>
   <button class="nav-note-btn" id="noteToggle">提词</button>
 </header>
@@ -1196,15 +1220,15 @@
   </section>
 
   <!-- ==================== 第二幕 · 案例与心法 ==================== -->
-  <section class="act-section" id="act-2" data-act-note="第二幕·案例与心法（16 分钟，核心高潮）：1）真网页沙盒直接操作 3 份原案（国寿柱状图现已饱满显现）；2）滑/点 4 座活体心法实验舱，当场演活 1 总纲 + 4 心法；3）拖 3D 环形画廊讲借组件五步实操；4）点三轨流光总线拆产线 + 拖刮刀去 AI 味。">
+  <section class="act-section" id="act-2" data-act-note="第二幕·案例与心法（14 分钟，审美与内容判断）：1）滚动进入 2.1 时，外部移植的 3D 滚动展平展窗顺滑立起，现场操作 3 份真网页原案；2）滑/点 4 座活体心法实验舱，讲透 1 条总纲 + 4 条原则；3）拖 3D 环形画廊，收口到「外部借组件·五步实操法」（可顺口点破：2.1 的 3D 展平窗本身也是今天早上从外部组件站借过来零依赖移植的）。">
     <div class="act-head-single fx">
       <div class="act-num">ACT 02 / CASES &amp; CRAFT</div>
       <h2 class="act-title">三个真实原案，与背后的<span>底层心法</span>。</h2>
     </div>
 
-    <!-- 2.1 三大真实交付原案现场互动 -->
-    <div class="fx d1">
-      <div class="sub-head">
+    <!-- 2.1 三大真实交付原案现场互动（外部移植 3D 透视滚动展平动效） -->
+    <div class="scroll-3d-stage fx d1" id="sandboxScrollStage">
+      <div class="sub-head scroll-3d-head" id="sandboxScrollHead">
         <div>
           <div class="sub-k">2.1 / LIVE DELIVERABLES SANDBOX</div>
           <h3 class="sub-h">换个思路交方案：窗口内直接操作原案</h3>
@@ -1217,19 +1241,21 @@
       </div>
 
       <div class="sandbox-grid">
-        <div class="browser-win">
-          <div class="bw-bar">
-            <span class="bw-dots"><i></i><i></i><i></i></span>
-            <span class="bw-url" id="lbUrl">sites.dev.madfireai.com/ab-proposal-2027</span>
-            <div class="bw-tools">
-              <button class="bw-btn" id="lbReload">重置 ↻</button>
-              <a class="bw-btn" id="lbOpenNew" href="https://sites.dev.madfireai.com/af1b329c-5351-40aa-a4ff-0bab490a0371/" target="_blank" rel="noopener">新窗全屏 ↗</a>
+        <div class="scroll-3d-card" id="sandboxScrollCard">
+          <div class="browser-win">
+            <div class="bw-bar">
+              <span class="bw-dots"><i></i><i></i><i></i></span>
+              <span class="bw-url" id="lbUrl">sites.dev.madfireai.com/ab-proposal-2027</span>
+              <div class="bw-tools">
+                <button class="bw-btn" id="lbReload">重置 ↻</button>
+                <a class="bw-btn" id="lbOpenNew" href="works/ab-proposal.html" target="_blank" rel="noopener">新窗全屏 ↗</a>
+              </div>
             </div>
-          </div>
-          <div class="bw-view" id="lbViewport">
-            <iframe class="bw-frame is-shown" id="frame-ab" data-src="works/ab-proposal.html" title="AB 联博真实网页"></iframe>
-            <iframe class="bw-frame" id="frame-annual" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘"></iframe>
-            <iframe class="bw-frame" id="frame-cinema" data-src="works/guoshou-cinema.html" title="国寿抖音栏目真实网页"></iframe>
+            <div class="bw-view" id="lbViewport">
+              <iframe class="bw-frame is-shown" id="frame-ab" data-src="works/ab-proposal.html" title="AB 联博真实网页"></iframe>
+              <iframe class="bw-frame" id="frame-annual" data-src="works/client-annual.html" title="国寿新媒体矩阵全景复盘"></iframe>
+              <iframe class="bw-frame" id="frame-cinema" data-src="works/guoshou-cinema.html" title="国寿抖音栏目真实网页"></iframe>
+            </div>
           </div>
         </div>
 
@@ -1273,7 +1299,7 @@
             </div>
             <div class="pod-swatches" id="podSwatches">
               <button class="sw-dot active" data-skin="finance"><i style="background:#1E9BD7;"></i>联博</button>
-              <button class="sw-dot" data-skin="editorial"><i style="background:#D8231E;"></i>年报</button>
+              <button class="sw-dot" data-skin="editorial"><i style="background:#E5BD47;"></i>年报</button>
               <button class="sw-dot" data-skin="cinema"><i style="background:#E50914;border:1px solid #555;"></i>影院</button>
             </div>
           </div>
@@ -1377,45 +1403,144 @@
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:13px;">
-        <strong style="color:var(--ink);">🔧 实操小抄｜外部借组件 · 五步操作法</strong>
+        <strong style="color:var(--ink);">🔧 实操小抄｜外部借组件 · 五步实操法</strong>
         <span style="font-family:var(--mono);font-size:11px;color:var(--amber);">直接抄走</span>
       </div>
       <div class="five-strip">
-        <div class="five-card spot-card"><b>STEP 01</b><strong>先定表达目的</strong><span>想清楚是展示少而精，还是做对比</span></div>
-        <div class="five-card spot-card"><b>STEP 02</b><strong>组件站找现成</strong><span>去组件分享站挑顺眼的交互原型</span></div>
-        <div class="five-card spot-card"><b>STEP 03</b><strong>直接喂给 AI</strong><span>把演示效果或源码丢给风火轮复刻</span></div>
-        <div class="five-card spot-card"><b>STEP 04</b><strong>换皮融品牌</strong><span>替换甲方配色与真封面，去陌生感</span></div>
-        <div class="five-card spot-card"><b>STEP 05</b><strong>做减法保流畅</strong><span>砍掉多余特效，确保手机端不卡顿</span></div>
+        <div class="five-card spot-card"><b>STEP 01</b><strong>先定表达问题</strong><span>量少怕单薄还是信息密？先定痛点，不为炫技找组件</span></div>
+        <div class="five-card spot-card"><b>STEP 02</b><strong>挑轻结构原型</strong><span>去组件站按动作选，优先挑结构干净、纯前端易移植的</span></div>
+        <div class="five-card spot-card"><b>STEP 03</b><strong>带料一次喂 AI</strong><span>原型源码、真素材与品牌色一次喂清，直接移植换皮</span></div>
+        <div class="five-card spot-card"><b>STEP 04</b><strong>砍掉抢戏特效</strong><span>关掉多余流光与抖动，让视觉焦点稳稳留在内容本身</span></div>
+        <div class="five-card spot-card"><b>STEP 05</b><strong>真机划一遍</strong><span>外部组件多为鼠标设计，必测手机触屏滑动顺不卡顿</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第三幕 · 实操与交付：道理都懂，怎么让 AI 听话不翻车？ ==================== -->
+  <section class="act-section" id="act-3" data-act-note="第三幕·实操与交付（9 分钟）：承接过渡语「前面讲完了怎么判断一个网页好不好，大家肯定会问：道理都懂，但我自己跟 AI 聊一改就乱、一做就丑，到底怎么落地？」先讲 3.1 标准七步走（1→5 逐层定稿 + 6→7 真机测手机 & 一键转 Word 兜底），再讲 3.2 两个防翻车实操习惯（4 窗真实接力拆法 + 拿四条心法当尺子刮掉 AI 味）。">
+    <div class="act-head-single fx">
+      <div class="act-num">ACT 03 / WORKFLOW &amp; EXECUTION</div>
+      <h2 class="act-title">道理都懂，怎么让 AI 听话<span>不翻车</span>？</h2>
+    </div>
+
+    <!-- 3.1 标准七步走 -->
+    <div class="fx d1">
+      <div class="sub-head" style="margin-bottom:20px;">
+        <div>
+          <div class="sub-k">3.1 / STEP-BY-STEP WORKFLOW</div>
+          <h3 class="sub-h">从 0 到 1：我做一个网页的标准 7 步走</h3>
+        </div>
+      </div>
+
+      <div class="phase-label">PHASE 01 · 制作五步 <span>从大到小逐层确认，前一步没定稿绝不往下画（改 20 轮不翻车的秘密）</span></div>
+
+      <div class="protocol-grid">
+        <div class="gate-card spot-card">
+          <div class="gate-num"><span>STEP 01</span><span>先定神</span></div>
+          <h3>定整体逻辑</h3>
+          <div class="gate-lines">
+            <p>先理清汇报顺序与故事线</p>
+            <p>逻辑没拍板，绝不出网页</p>
+          </div>
+          <div class="gate-lock">产出 · 干净大纲</div>
+        </div>
+
+        <div class="gate-card spot-card">
+          <div class="gate-num"><span>STEP 02</span><span>定形态</span></div>
+          <h3>定展现架构</h3>
+          <div class="gate-lines">
+            <p>定好滑到底、切屏还是跳转</p>
+            <p>定好哪些藏进弹窗与折叠</p>
+          </div>
+          <div class="gate-lock">产出 · 分层结构</div>
+        </div>
+
+        <div class="gate-card spot-card">
+          <div class="gate-num"><span>STEP 03</span><span>做减法</span></div>
+          <h3>定每页露字</h3>
+          <div class="gate-lines">
+            <p>文字没删精简，绝不画网页</p>
+            <p>一图能懂不加字，省 80% 返工</p>
+          </div>
+          <div class="gate-lock">产出 · 精简露字</div>
+        </div>
+
+        <div class="gate-card spot-card">
+          <div class="gate-num"><span>STEP 04</span><span>把审美</span></div>
+          <h3>定视觉风格</h3>
+          <div class="gate-lines">
+            <p>网页出炉先看整体品牌气场</p>
+            <p>大方向稳了，再去抠小细节</p>
+          </div>
+          <div class="gate-lock">产出 · 高定初稿</div>
+        </div>
+
+        <div class="gate-card spot-card">
+          <div class="gate-num"><span>STEP 05</span><span>克制加</span></div>
+          <h3>调交互动效</h3>
+          <div class="gate-lines">
+            <p>动画永远排在最后一步</p>
+            <p>按场景克制加，绝不花哨炫技</p>
+          </div>
+          <div class="gate-lock">产出 · 丝滑成稿</div>
+        </div>
+      </div>
+
+      <div class="phase-label" style="margin-top:34px;">PHASE 02 · 交付两步 <span>服务大客户与国企最真实的保命兜底</span></div>
+
+      <div class="safety-row">
+        <div class="safety-card spot-card">
+          <div class="safety-icon">06</div>
+          <div>
+            <h4>多机型真机测手机</h4>
+            <div class="s-lines">
+              <p>客户九成在微信里拿手机点开</p>
+              <p>交活前真机滑一遍：字不挤、图不裁、交互顺手</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="safety-card spot-card">
+          <div class="safety-icon">07</div>
+          <div>
+            <h4>一键转标准公文 Word</h4>
+            <div class="s-lines">
+              <p>网页用来提案破局、建立专属感</p>
+              <p>Word 方便甲方改字、存档、向上层汇报兜底</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- 2.4 两个高阶野路子：SVG 流光信号总线拆产线 + 刮刀去 AI 味 -->
+    <!-- 3.2 两个防翻车实操习惯：多窗口接力 + 刮刀去 AI 味 -->
     <div class="sub-module fx">
       <div class="sub-head">
         <div>
-          <div class="sub-k">2.4 / TWO PRO WORKFLOWS</div>
-          <h3 class="sub-h">两个高阶野路子：拆产线 &amp; 去 AI 味</h3>
+          <div class="sub-k">3.2 / PRACTICAL EXECUTION HABITS</div>
+          <h3 class="sub-h">两个防翻车实操习惯：多窗口接力 &amp; 去 AI 味</h3>
         </div>
         <div class="slide-group sq" id="s5Switcher">
-          <button class="sg-btn is-lit active" data-s5="pipe">野路子 ① 多窗口拆产线</button>
-          <button class="sg-btn" data-s5="deai">野路子 ② 刮刀去 AI 味</button>
+          <button class="sg-btn is-lit active" data-s5="pipe">实操 ① 多窗口接力（4 窗分工）</button>
+          <button class="sg-btn" data-s5="deai">实操 ② 刮刀去 AI 味</button>
         </div>
       </div>
 
-      <!-- 野路子 ①：三轨 SVG 流光信号总线 -->
+      <!-- 实操 ①：四轨 SVG 流光信号总线（真实 4 窗接力） -->
       <div id="s5PipeView">
         <div class="bus-shell">
           <div class="bus-tracks" id="busTracks"></div>
 
-          <!-- 实时发光 SVG 贝塞尔信号总线 -->
+          <!-- 实时发光 SVG 贝塞尔信号总线（4 窗汇聚） -->
           <div class="bus-svg-bridge" aria-hidden="true">
-            <svg viewBox="0 0 92 300" preserveAspectRatio="none">
-              <path id="w0" class="wire-bg" d="M 0 54 C 46 54, 46 150, 92 150" />
-              <path id="w1" class="wire-bg" d="M 0 150 C 46 150, 46 150, 92 150" />
-              <path id="w2" class="wire-bg" d="M 0 246 C 46 246, 46 150, 92 150" />
-              <path id="wireLit" class="wire-lit" d="M 0 54 C 46 54, 46 150, 92 150" />
+            <svg viewBox="0 0 92 340" preserveAspectRatio="none">
+              <path id="w0" class="wire-bg" d="M 0 50 C 46 50, 46 170, 92 170" />
+              <path id="w1" class="wire-bg" d="M 0 130 C 46 130, 46 170, 92 170" />
+              <path id="w2" class="wire-bg" d="M 0 210 C 46 210, 46 170, 92 170" />
+              <path id="w3" class="wire-bg" d="M 0 290 C 46 290, 46 170, 92 170" />
+              <path id="wireLit" class="wire-lit" d="M 0 50 C 46 50, 46 170, 92 170" />
               <circle r="3.5" fill="#F4C482">
-                <animateMotion id="wirePulse" dur="1.6s" repeatCount="indefinite" path="M 0 54 C 46 54, 46 150, 92 150" />
+                <animateMotion id="wirePulse" dur="1.6s" repeatCount="indefinite" path="M 0 50 C 46 50, 46 170, 92 170" />
               </circle>
             </svg>
           </div>
@@ -1424,10 +1549,10 @@
         </div>
       </div>
 
-      <!-- 野路子 ②：左右拖拽刮刀对照滑杆 -->
+      <!-- 实操 ②：左右拖拽刮刀对照滑杆 -->
       <div id="s5DeaiView" style="display:none;">
         <div class="split-head">
-          <span class="split-tip">← 左右拖拽中间琥珀金手柄，现场把廉价 AI 味“刮干净” →</span>
+          <span class="split-tip">← 拿前面的四条心法当尺子：拖动中间琥珀金手柄，把 AI 默认模板味“刮干净” →</span>
           <div class="split-presets">
             <button data-pct="94">看 AI 初稿</button>
             <button data-pct="50">50% 对撞</button>
@@ -1479,94 +1604,6 @@
           <div class="q-card spot-card"><strong>“空洞像习作分”</strong><span>拒绝套娃模板，单页只留 1 个主点色</span></div>
           <div class="q-card spot-card"><strong>“工程感太重”</strong><span>砍掉蓝紫发光渐变，拉出呼吸留白</span></div>
           <div class="q-card spot-card"><strong>“像割裂的假壳”</strong><span>删掉无用装饰按钮，改需求同步清旧</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 第三幕 · 落地流程：从 0 到 1 的 7 步标准流程 ==================== -->
-  <section class="act-section" id="act-3" data-act-note="第三幕·落地流程（6 分钟）：前面第二幕讲的是判断好坏的「心法」，这一幕讲从 0 到 1 怎么一步步做出来的「7 步标准流程」。先讲 1→5 从大到小逐层确认（改 20 轮不翻车的秘密），再落到 6→7 两步交付保命兜底（真机测手机 + 转标准 Word）。">
-    <div class="act-head-single fx">
-      <div class="act-num">ACT 03 / STEP-BY-STEP WORKFLOW</div>
-      <h2 class="act-title">从 0 到 1：我做一个网页的<span> 7 步流程</span>。</h2>
-    </div>
-
-    <div class="phase-label fx d1">PHASE 01 · 制作五步 <span>从大到小逐层确认，前一步没定稿绝不往下画（改 20 轮不翻车的秘密）</span></div>
-
-    <div class="protocol-grid fx d1">
-      <div class="gate-card spot-card">
-        <div class="gate-num"><span>STEP 01</span><span>先定神</span></div>
-        <h3>定整体逻辑</h3>
-        <div class="gate-lines">
-          <p>先理清汇报顺序与故事线</p>
-          <p>逻辑没拍板，绝不出网页</p>
-        </div>
-        <div class="gate-lock">产出 · 干净大纲</div>
-      </div>
-
-      <div class="gate-card spot-card">
-        <div class="gate-num"><span>STEP 02</span><span>定形态</span></div>
-        <h3>定展现架构</h3>
-        <div class="gate-lines">
-          <p>定好滑到底、切屏还是跳转</p>
-          <p>定好哪些藏进弹窗与折叠</p>
-        </div>
-        <div class="gate-lock">产出 · 分层结构</div>
-      </div>
-
-      <div class="gate-card spot-card">
-        <div class="gate-num"><span>STEP 03</span><span>做减法</span></div>
-        <h3>定每页露字</h3>
-        <div class="gate-lines">
-          <p>文字没删精简，绝不画网页</p>
-          <p>一图能懂不加字，省 80% 返工</p>
-        </div>
-        <div class="gate-lock">产出 · 精简露字</div>
-      </div>
-
-      <div class="gate-card spot-card">
-        <div class="gate-num"><span>STEP 04</span><span>把审美</span></div>
-        <h3>定视觉风格</h3>
-        <div class="gate-lines">
-          <p>网页出炉先看整体品牌气场</p>
-          <p>大方向稳了，再去抠小细节</p>
-        </div>
-        <div class="gate-lock">产出 · 高定初稿</div>
-      </div>
-
-      <div class="gate-card spot-card">
-        <div class="gate-num"><span>STEP 05</span><span>克制加</span></div>
-        <h3>调交互动效</h3>
-        <div class="gate-lines">
-          <p>动画永远排在最后一步</p>
-          <p>按场景克制加，绝不花哨炫技</p>
-        </div>
-        <div class="gate-lock">产出 · 丝滑成稿</div>
-      </div>
-    </div>
-
-    <div class="phase-label fx d2" style="margin-top:34px;">PHASE 02 · 交付两步 <span>服务大客户与国企最真实的保命兜底</span></div>
-
-    <div class="safety-row fx d2">
-      <div class="safety-card spot-card">
-        <div class="safety-icon">06</div>
-        <div>
-          <h4>多机型真机测手机</h4>
-          <div class="s-lines">
-            <p>客户九成在微信里拿手机点开</p>
-            <p>交活前真机滑一遍：字不挤、图不裁、交互顺手</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="safety-card spot-card">
-        <div class="safety-icon">07</div>
-        <div>
-          <h4>一键转标准公文 Word</h4>
-          <div class="s-lines">
-            <p>网页用来提案破局、建立专属感</p>
-            <p>Word 方便甲方改字、存档、向上层汇报兜底</p>
-          </div>
         </div>
       </div>
     </div>
@@ -1897,7 +1934,7 @@
   // 01 气场定制（鼠标一划即变皮）
   const skinCopy = {
     finance: { k: 'AB ALLIANCEBERNSTEIN · 外资金融', t: '白底冷静金融蓝，彻底告别千篇一律的模板味。' },
-    editorial: { k: 'CHINA LIFE · 政企年度刊物', t: '黑白红极简刊物风，庄重克制、管理层翻看有秩序。' },
+    editorial: { k: 'CHINA LIFE · 政企年度全景复盘', t: '深海黑曜石配流金，远洋巨轮气场、管理层翻看稳重大气。' },
     cinema: { k: 'DOUYIN CHANNEL · 流媒体暗场影院', t: '黑红剧场氛围，让短视频封面成为绝对视觉主角。' }
   };
   const podBrandPreview = document.getElementById('podBrandPreview');
@@ -1995,30 +2032,72 @@
       evoDesc.textContent = '按住左侧海报左右拖拽试试——用对交互形式，几张精品海报就能撑起整场惊艳感。';
 
       const rotor = document.getElementById('ringRotor'), scene = document.getElementById('ringScene');
+      const toggleBtn = document.getElementById('ringToggle');
       const upd = () => { rotor.style.transform = `rotateY(${ringAngle}deg)`; };
-      upd(); ringAuto = true;
+      const syncToggle = () => { if (toggleBtn) toggleBtn.textContent = ringAuto ? '暂停' : '旋转'; };
+      upd(); ringAuto = true; syncToggle();
       ringTimer = setInterval(() => { if (ringAuto) { ringAngle -= 0.42; upd(); } }, 30);
 
       let drag = false, sx = 0, sa = 0, mv = 0;
-      const dn = x => { drag = true; sx = x; sa = ringAngle; mv = 0; ringAuto = false; };
+      const dn = x => { drag = true; sx = x; sa = ringAngle; mv = 0; ringAuto = false; syncToggle(); };
       const mo = x => { if (!drag) return; const dx = x - sx; mv = Math.max(mv, Math.abs(dx)); ringAngle = sa + dx * 0.45; upd(); };
       const up = () => { drag = false; };
-      scene.addEventListener('mousedown', e => dn(e.clientX));
+      scene.addEventListener('mousedown', e => { if (e.target.closest('.ring-hud')) return; dn(e.clientX); });
       window.addEventListener('mousemove', e => mo(e.clientX));
       window.addEventListener('mouseup', up);
-      scene.addEventListener('touchstart', e => dn(e.touches[0].clientX), { passive: true });
+      scene.addEventListener('touchstart', e => { if (e.target.closest('.ring-hud')) return; dn(e.touches[0].clientX); }, { passive: true });
       scene.addEventListener('touchmove', e => mo(e.touches[0].clientX), { passive: true });
       scene.addEventListener('touchend', up);
       scene.querySelectorAll('.ring-card').forEach(c => c.addEventListener('click', () => { if (mv < 6) openZoom(c.dataset.url); }));
-      document.getElementById('ringPrev').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; ringAngle += step; upd(); });
-      document.getElementById('ringNext').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; ringAngle -= step; upd(); });
-      document.getElementById('ringToggle').addEventListener('click', e => { e.stopPropagation(); ringAuto = !ringAuto; e.target.textContent = ringAuto ? '暂停' : '旋转'; });
+      document.getElementById('ringPrev').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; syncToggle(); ringAngle += step; upd(); });
+      document.getElementById('ringNext').addEventListener('click', e => { e.stopPropagation(); ringAuto = false; syncToggle(); ringAngle -= step; upd(); });
+      toggleBtn.addEventListener('click', e => { e.stopPropagation(); ringAuto = !ringAuto; syncToggle(); });
     }
   }
   document.querySelectorAll('#evoTabs .sg-btn').forEach(btn => btn.addEventListener('click', () => renderEvo(btn.dataset.emode)));
   renderEvo('ring3d');
 
-  /* ==================== 6. 第二幕 2.4：SVG 流光信号总线拆产线 + 刮刀去 AI 味 ==================== */
+  /* ==================== 5.5 外部移植：ContainerScroll 3D 透视滚动展平动效 ==================== */
+  (function initContainerScroll3D() {
+    const stage = document.getElementById('sandboxScrollStage');
+    const head = document.getElementById('sandboxScrollHead');
+    const card = document.getElementById('sandboxScrollCard');
+    if (!stage || !card) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId = 0;
+    function update3D() {
+      rafId = 0;
+      const rect = stage.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const isMob = window.innerWidth <= 768;
+      // 滚入视口底部(0) → 到达视口偏上舒适区(1) 时顺滑展平
+      const raw = (vh - rect.top) / (vh * 0.86);
+      const p = Math.max(0, Math.min(1, raw));
+      const ease = 1 - Math.pow(1 - p, 1.55);
+
+      if (p >= 0.992) {
+        // 展平到位后清空 transform，保证内嵌真网页文字与点击 100% 锐利无偏移
+        card.style.transform = 'none';
+        if (head) head.style.transform = 'none';
+        return;
+      }
+      const rotX = (isMob ? 12 : 24) * (1 - ease);
+      const sc = isMob ? (0.92 + 0.08 * ease) : (1.05 - 0.05 * ease);
+      const ty = (isMob ? 14 : 32) * (1 - ease);
+      card.style.transform = `rotateX(${rotX.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (head) head.style.transform = `translateY(${ty.toFixed(1)}px)`;
+    }
+
+    function schedule3D() {
+      if (!rafId) rafId = requestAnimationFrame(update3D);
+    }
+    window.addEventListener('scroll', schedule3D, { passive: true });
+    window.addEventListener('resize', schedule3D);
+    update3D();
+  })();
+
+  /* ==================== 6. 第三幕 3.2：四轨 SVG 流光多窗口接力 + 刮刀去 AI 味 ==================== */
   const s5Pipe = document.getElementById('s5PipeView');
   const s5Deai = document.getElementById('s5DeaiView');
   document.querySelectorAll('#s5Switcher .sg-btn').forEach(btn => {
@@ -2030,14 +2109,16 @@
   });
 
   const busPaths = [
-    'M 0 54 C 46 54, 46 150, 92 150',
-    'M 0 150 C 46 150, 46 150, 92 150',
-    'M 0 246 C 46 246, 46 150, 92 150'
+    'M 0 50 C 46 50, 46 170, 92 170',
+    'M 0 130 C 46 130, 46 170, 92 170',
+    'M 0 210 C 46 210, 46 170, 92 170',
+    'M 0 290 C 46 290, 46 170, 92 170'
   ];
   const busData = [
-    { idx: '01', name: '策展编辑部 · 逻辑与露字', sub: '只聊汇报顺序与精简文字，绝不碰代码', tag: 'WINDOW 01', title: '先磨干净故事骨架与逐页文字', desc: '把整份汇报的逻辑顺序、每屏大标题和删减后的短句全部在这里定稿，把“改文案”彻底隔离在写网页之前。', doTxt: '定章节顺序、砍废话、定哪些进折叠', dontTxt: '严禁在这里边改字边出整页代码', out: '一份零废话的逐页文字底稿' },
-    { idx: '02', name: '美术组件间 · 视觉与借组件', sub: '单独测试画廊、图表、配色，淘汰丑稿', tag: 'WINDOW 02', title: '把高光交互拆出来单独打磨', desc: '需要 3D 旋转画廊、对比滑杆或品牌换皮时，另开干净窗口反复试错，不把几十轮废弃代码塞进主工程。', doTxt: '喂外部组件源码、调甲方品牌色', dontTxt: '绝不在主网页里试十种特效聊烂上下文', out: '验证通过的视觉规范 + 单组件' },
-    { idx: '03', name: '总装交付线 · 合体精修兜底', sub: '干净上下文一次总装，只做微调与交付', tag: 'WINDOW 03', title: '合体组装，逐块精修并双兜底', desc: '把窗口 01 文字底稿 + 窗口 02 验证过的组件一次喂给全新窗口组装，上下文极度清爽，改 20 轮都不失忆。', doTxt: '微调像素间距、测手机端、转 Word', dontTxt: '不在这一步推倒重写故事线或换大架构', out: '90 分直交链接 + 标准公文 Word' }
+    { idx: '01', name: '文字定稿窗 · 逻辑与露字', sub: '只聊汇报顺序与精简文字，绝不碰代码', tag: 'WINDOW 01', title: '先磨干净故事骨架与逐页文字', desc: '把汇报顺序、每屏大标题和删减后的短句全部在这里定稿，把反复改文案的废话彻底隔离在写网页之前。', doTxt: '定章节顺序、砍废话、定哪些进折叠', dontTxt: '严禁边改文案边出整页代码', out: '一份零废话的逐页文字底稿' },
+    { idx: '02', name: '专属生图窗 · 配图与封面', sub: '单独抽卡生成网页配图，不污染代码窗口', tag: 'WINDOW 02', title: '把生图试错彻底拆出去单聊', desc: '网页常需要定制封面和插画，多轮抽卡会堆满废弃视觉上下文；单开一窗挑出满意成品，再喂给网页窗口最稳。', doTxt: '按品牌调性批量生图、统一画面比例', dontTxt: '绝不在写网页的主窗口里来回生图返工', out: '挑选定稿的高清封面与配图' },
+    { idx: '03', name: '网页骨架窗 · 跑通整站结构', sub: '文字 + 成品图一次喂入，先立出完整骨架', tag: 'WINDOW 03', title: '先把整站骨架与品牌气场立起来', desc: '把定稿文字和挑好的配图一次喂给干净窗口，跑出完整页面结构，优先确认整体审美、板块层次和手机端顺序。', doTxt: '定整体视觉风格、排版层次与基础骨架', dontTxt: '不在第一版就死磕十几个复杂动效', out: '一份架构清爽的可运行 HTML 骨架' },
+    { idx: '04', name: '接力精修窗 · 带源码抠组件', sub: '上下文变长时带骨架换新窗，专打磨组件与细节', tag: 'WINDOW 04', title: '带着骨架源码换新窗，防失忆专抠组件', desc: '聊久了上下文变长、AI 开始改东忘西，直接把当前最满意的骨架带进新窗专注打磨组件；客户背景存进疯火轮「项目/知识库」即可跨窗复用。', doTxt: '搬入外部组件、抠间距动效、测手机与转 Word', dontTxt: '不在聊烂的老窗口里硬熬第 30 轮修改', out: '90 分直交链接 + 标准公文 Word' }
   ];
   let activeBus = 0;
   const busTracks = document.getElementById('busTracks');
